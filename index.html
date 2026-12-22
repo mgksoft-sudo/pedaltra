@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PedalTra — Her Sürüşünü Akıllıca Yönet | MGKsoft</title>
+  <meta name="description" content="Canlı GPS rota kaydı, sanal garaj, parça yıpranma ve bakım takibi, topluluk ve yapay zeka koçun tek uygulamada." />
+  <link rel="icon" type="image/gif" href="logo.gif" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-soft: #0e1626;
+      --card: #121c30;
+      --text: #f3f7ff;
+      --muted: #9aaac7;
+      --accent: #00d2ff;
+      --accent-2: #ff7a00;
+      --border: rgba(255, 255, 255, 0.08);
+      --pill-bg: rgba(0, 210, 255, 0.12);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 4 Uygulama Teması */
+    [data-theme="alpin"] {
+      --bg: #f4f7fb;
+      --bg-soft: #e9eff8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #52627a;
+      --accent: #1d4ed8;
+      --accent-2: #059669;
+      --border: rgba(15, 23, 42, 0.1);
+      --pill-bg: rgba(29, 78, 216, 0.1);
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="asfalt"] {
+      --bg: #0b0d0e;
+      --bg-soft: #131719;
+      --card: #181d20;
+      --text: #f4f7f5;
+      --muted: #97a39b;
+      --accent: #a3e635;
+      --accent-2: #00d2ff;
+      --border: rgba(163, 230, 53, 0.18);
+      --pill-bg: rgba(163, 230, 53, 0.12);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="gravel"] {
+      --bg: #17120e;
+      --bg-soft: #221a14;
+      --card: #2a2019;
+      --text: #fdf6ef;
+      --muted: #c2b0a0;
+      --accent: #f97316;
+      --accent-2: #10b981;
+      --border: rgba(249, 115, 22, 0.2);
+      --pill-bg: rgba(249, 115, 22, 0.14);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="peloton"] {
+      --bg: #070b14;
+      --bg-soft: #0e1626;
+      --card: #121c30;
+      --text: #f3f7ff;
+      --muted: #9aaac7;
+      --accent: #00d2ff;
+      --accent-2: #ff7a00;
+      --border: rgba(0, 210, 255, 0.16);
+      --pill-bg: rgba(0, 210, 255, 0.12);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1160px, 92%); margin: 0 auto; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #0b101b;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101d;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 64px;
+      position: relative;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -120px auto auto 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 1.15rem; font-weight: 800; }
+    .stat span { font-size: 0.82rem; color: var(--muted); }
+
+    /* Phone Mockup */
+    .mockup-wrap {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+    .phone {
+      width: 300px;
+      border-radius: 38px;
+      background: var(--card);
+      border: 8px solid #1e293b;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      padding: 14px;
+      color: var(--text);
+    }
+    .phone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .gps-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .map-box {
+      height: 155px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 52% 48%, var(--accent) 0 7px, rgba(0,210,255,0.22) 8px 22px, transparent 23px),
+        linear-gradient(135deg, #1b2838 0%, #0f172a 100%);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .map-box::after {
+      content: "OpenStreetMap · Esri · Maxar";
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric small { display: block; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+    .metric strong { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .mock-cta {
+      width: 100%;
+      padding: 11px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101d;
+      font-weight: 800;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    /* Sections */
+    section { padding: 72px 0; scroll-margin-top: 76px; }
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 44px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-head p { color: var(--muted); }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--pill-bg);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+    }
+    .card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+    .mini-ui {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 0.85rem;
+    }
+    .bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 4.5%;
+      min-width: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Theme Switcher Showcase */
+    .theme-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .theme-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .theme-btn {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-btn:hover, .theme-btn.active {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .swatches { display: flex; gap: 6px; }
+    .swatch { width: 18px; height: 18px; border-radius: 999px; }
+
+    /* Social & Video Showcase */
+    .social-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--card)), color-mix(in srgb, var(--accent-2) 10%, var(--card)));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+    .video-frame {
+      width: 100%;
+      max-width: 340px;
+      justify-self: center;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      box-shadow: var(--shadow);
+    }
+    .video-frame video {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* Contact Section */
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .contact-info h2 {
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+    .contact-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .contact-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .features-grid, .social-grid { grid-template-columns: 1fr; }
+      .theme-buttons { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body data-theme="peloton">
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-icon">
+          <img src="logo.gif" alt="PedalTra Logo" />
+        </span>
+        <span>PedalTra</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#temalar">Temalar</a>
+        <a href="#topluluk">Topluluk</a>
+        <a href="#iletisim">İletişim</a>
+      </nav>
+
+      <a href="#indir" class="btn btn-primary">Google Play'den İndir</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="indir">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge">🚲 MGKsoft · v11.0</span>
+          <h1>Her Sürüşünü <span class="gradient-text">Akıllıca Yönet</span></h1>
+          <p>
+            Canlı GPS rota kaydı, sanal garaj ve parça yıpranma takibi, topluluk akışı ve yapay zeka destekli koçun tek uygulamada. İster asfaltta performans kovala, ister gravel ve MTB patikalarını keşfet.
+          </p>
+          <div class="hero-actions">
+            <a href="https://play.google.com/store" target="_blank" rel="noopener" class="btn btn-primary">
+              ▶ Google Play (Android)
+            </a>
+            <a href="#iletisim" class="btn btn-ghost">İletişim</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat">
+              <strong>±2 m</strong>
+              <span>GPS Doğruluğu</span>
+            </div>
+            <div class="stat">
+              <strong>4 Tema</strong>
+              <span>Kişisel Arayüz</span>
+            </div>
+            <div class="stat">
+              <strong>AI Koç</strong>
+              <span>Sohbet & Akıllı Plan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mockup-wrap">
+          <div class="phone" aria-label="PedalTra Kaydet ekranı önizlemesi">
+            <div class="phone-top">
+              <strong>● Hazır</strong>
+              <span class="gps-pill">GPS Hazır · ±2 m</span>
+            </div>
+            <div class="map-box"></div>
+            <div class="metrics-row">
+              <div class="metric">
+                <small>Anlık Hız</small>
+                <strong>28.4</strong>
+                <small>km/sa</small>
+              </div>
+              <div class="metric">
+                <small>Mesafe</small>
+                <strong>24.6</strong>
+                <small>km</small>
+              </div>
+            </div>
+            <div class="mock-cta">▶ Sürüşü Başlat</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Özellikler -->
+    <section id="ozellikler">
+      <div class="container">
+        <div class="section-head">
+          <h2>Bisiklet Tutkunları İçin <span class="gradient-text">Hepsi Bir Arada</span></h2>
+          <p>Sürüş anından bakım takvimine kadar her kilometren düzenli ve kontrol altında.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="icon-box">📍</div>
+            <h3>Canlı GPS ve Rota Kaydı</h3>
+            <p>Uydu ve harita destekli altyapıyla anlık hız, süre, ortalama hız, mesafe ve tırmanış verilerini kesintisiz kaydet.</p>
+            <div class="mini-ui">
+              <strong>OpenStreetMap · Esri · Maxar</strong>
+              <div class="tags">
+                <span class="tag">📷 Fotoğraf Çek</span>
+                <span class="tag">📌 Nokta Ekle</span>
+                <span class="tag">✍️ Manuel Ekle</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">🔧</div>
+            <h3>Sanal Garaj & Parça Ömrü</h3>
+            <p>Bisikletlerini, kadro/lastik/grupset detaylarını kaydet; zincir ve diğer parçaların yıpranma durumunu kilometre bazlı takip et.</p>
+            <div class="mini-ui">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Silverado · Mosso GVL703</strong>
+                <span>96.6 km</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:8px;">
+                <span>Zincir Ömrü</span>
+                <span>96 / 2200 km</span>
+              </div>
+              <div class="bar-bg"><div class="bar-fill"></div></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">✨</div>
+            <h3>PedalTra AI Koç</h3>
+            <p>Yapay zeka destekli koçunla sohbet et; antrenman planı, gravel lastik basıncı, tırmanış taktiği ve bisiklet bakımı için anında öneri al.</p>
+            <div class="mini-ui">
+              <strong>Koç Sohbet & Akıllı Plan</strong>
+              <div class="tags">
+                <span class="tag">“Bu hafta antrenman planı öner”</span>
+                <span class="tag">“Gravel lastik basıncı kaç olmalı?”</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">🏆</div>
+            <h3>Topluluk, Akış ve Hedefler</h3>
+            <p>Dilersen garajındaki bisikletleri diğer kullanıcılarla paylaş, kişisel hedefler belirle ve topluluk akışında sürüş ilhamı yakala.</p>
+            <div class="mini-ui">
+              <strong>Sürüş & Garaj Paylaşımı</strong>
+              <div class="tags">
+                <span class="tag">Akış</span>
+                <span class="tag">Topluluk Garajı</span>
+                <span class="tag">Kilometre Hedefleri</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- İnteraktif Tema Vitrini -->
+    <section id="temalar">
+      <div class="container">
+        <div class="theme-panel">
+          <span class="badge">Kişiselleştirilebilir Arayüz</span>
+          <h2>Sürüş Tarzına Göre <span class="gradient-text">Tema Seç</span></h2>
+          <p style="color:var(--muted);max-width:560px;margin:10px auto 0;">
+            Aşağıdaki butonlara tıklayarak uygulamadaki 4 özgün temayı bu sayfada canlı olarak deneyebilirsin.
+          </p>
+
+          <div class="theme-buttons">
+            <button class="theme-btn" data-set-theme="asfalt">
+              <span class="swatches">
+                <span class="swatch" style="background:#a3e635"></span>
+                <span class="swatch" style="background:#00d2ff"></span>
+              </span>
+              Asfalt & Lime
+            </button>
+            <button class="theme-btn" data-set-theme="alpin">
+              <span class="swatches">
+                <span class="swatch" style="background:#1d4ed8"></span>
+                <span class="swatch" style="background:#059669"></span>
+              </span>
+              Alpin Gün Işığı
+            </button>
+            <button class="theme-btn" data-set-theme="gravel">
+              <span class="swatches">
+                <span class="swatch" style="background:#f97316"></span>
+                <span class="swatch" style="background:#10b981"></span>
+              </span>
+              Gravel Toprak
+            </button>
+            <button class="theme-btn active" data-set-theme="peloton">
+              <span class="swatches">
+                <span class="swatch" style="background:#00d2ff"></span>
+                <span class="swatch" style="background:#ff7a00"></span>
+              </span>
+              Gece Pelotonu
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Topluluk & Video -->
+    <section id="topluluk">
+      <div class="container">
+        <div class="social-grid">
+          <div>
+            <span class="badge">@pedaltra.app</span>
+            <h2 style="font-size:2rem;font-weight:800;margin-bottom:10px;">Yol Hikayelerini Takip Et</h2>
+            <p style="color:var(--muted);max-width:500px;margin-bottom:22px;">
+              Yeni sürüş rotaları, güncelleme duyuruları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.
+            </p>
+            <a href="https://instagram.com/pedaltra.app" target="_blank" rel="noopener" class="btn btn-primary">
+              Instagram'da Takip Et
+            </a>
+          </div>
+          <div class="video-frame">
+            <video src="1000485785.mp4" autoplay loop muted playsinline controls></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- İletişim (Çapa / Anchor Bölümü) -->
+    <section id="iletisim">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-info">
+            <span class="badge">Destek & İletişim</span>
+            <h2>Bizimle <span class="gradient-text">İletişime Geç</span></h2>
+            <p style="color:var(--muted);max-width:520px;">
+              PedalTra ile ilgili soru, öneri, geri bildirim veya iş birlikleri için doğrudan e-posta gönderebilirsiniz.
+            </p>
+            <div class="contact-meta">
+              <span class="contact-pill">🏢 MGKsoft</span>
+              <a class="contact-pill" href="mailto:gkoylu@gmail.com">✉️ gkoylu@gmail.com</a>
+            </div>
+          </div>
+          <a href="mailto:gkoylu@gmail.com" class="btn btn-primary">E-posta Gönder</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>PedalTra</strong> · Geliştirici: <strong>MGKsoft</strong></div>
+      <div class="footer-links">
+        <a href="https://mgksoft-sudo.github.io/pedaltra-privacy/" target="_blank" rel="noopener">Gizlilik Politikası</a>
+        <a href="mailto:gkoylu@gmail.com">gkoylu@gmail.com</a>
+        <span>Sürüm: v11.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('[data-set-theme]');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-set-theme');
+        document.body.setAttribute('data-theme', theme);
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
