@@ -1,783 +1,1766 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PedalTra — Her Sürüşünü Akıllıca Yönet | MGKsoft</title>
-  <meta name="description" content="Canlı GPS rota kaydı, sanal garaj, parça yıpranma ve bakım takibi, topluluk ve yapay zeka koçun tek uygulamada." />
-  <link rel="icon" type="image/gif" href="logo.gif" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #070b14;
-      --bg-soft: #0e1626;
-      --card: #121c30;
-      --text: #f3f7ff;
-      --muted: #9aaac7;
-      --accent: #00d2ff;
-      --accent-2: #ff7a00;
-      --border: rgba(255, 255, 255, 0.08);
-      --pill-bg: rgba(0, 210, 255, 0.12);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PedalTra — Akıllı Bisiklet Asistanı | MGKSoft</title>
+<link rel="icon" type="image/jpeg" href="assets/pedaltra-logo.jpg" />
+<style>
+:root {
+  --bg-dark: #060b14;
+  --bg-navy: #0b1323;
+  --card-bg: #111c33;
+  --card-border: rgba(34, 211, 238, 0.16);
+  --accent: #22d3ee;
+  --accent-strong: #06b6d4;
+  --accent-glow: rgba(34, 211, 238, 0.28);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --orange: #ff7a00;
+  --purple: #a78bfa;
+}
 
-    /* 4 Uygulama Teması */
-    [data-theme="alpin"] {
-      --bg: #f4f7fb;
-      --bg-soft: #e9eff8;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #52627a;
-      --accent: #1d4ed8;
-      --accent-2: #059669;
-      --border: rgba(15, 23, 42, 0.1);
-      --pill-bg: rgba(29, 78, 216, 0.1);
-      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    [data-theme="asfalt"] {
-      --bg: #0b0d0e;
-      --bg-soft: #131719;
-      --card: #181d20;
-      --text: #f4f7f5;
-      --muted: #97a39b;
-      --accent: #a3e635;
-      --accent-2: #00d2ff;
-      --border: rgba(163, 230, 53, 0.18);
-      --pill-bg: rgba(163, 230, 53, 0.12);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    [data-theme="gravel"] {
-      --bg: #17120e;
-      --bg-soft: #221a14;
-      --card: #2a2019;
-      --text: #fdf6ef;
-      --muted: #c2b0a0;
-      --accent: #f97316;
-      --accent-2: #10b981;
-      --border: rgba(249, 115, 22, 0.2);
-      --pill-bg: rgba(249, 115, 22, 0.14);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-    }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(16, 42, 78, 0.9) 0%, transparent 45%),
+    radial-gradient(circle at 88% 18%, rgba(255, 122, 0, 0.12) 0%, transparent 38%),
+    var(--bg-dark);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
 
-    [data-theme="peloton"] {
-      --bg: #070b14;
-      --bg-soft: #0e1626;
-      --card: #121c30;
-      --text: #f3f7ff;
-      --muted: #9aaac7;
-      --accent: #00d2ff;
-      --accent-2: #ff7a00;
-      --border: rgba(0, 210, 255, 0.16);
-      --pill-bg: rgba(0, 210, 255, 0.12);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      transition: background 0.35s ease, color 0.35s ease;
-      overflow-x: hidden;
-    }
+.container {
+  width: min(1160px, 92%);
+  margin: 0 auto;
+}
 
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(1160px, 92%); margin: 0 auto; }
+/* Header */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+  background: rgba(6, 11, 20, 0.84);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
 
-    /* Navbar */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 72px;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: #0b101b;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .brand-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .nav-links a:hover { color: var(--text); }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-      border: none;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #07101d;
-      box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent);
-    }
-    .btn-ghost {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  gap: 16px;
+}
 
-    /* Hero */
-    .hero {
-      padding: 76px 0 64px;
-      position: relative;
-    }
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: -120px auto auto 50%;
-      transform: translateX(-50%);
-      width: 900px;
-      height: 500px;
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-    .hero-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 48px;
-      align-items: center;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 18px;
-    }
-    h1 {
-      font-size: clamp(2.4rem, 5vw, 3.8rem);
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      font-weight: 900;
-      margin-bottom: 18px;
-    }
-    .gradient-text {
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero p {
-      font-size: 1.08rem;
-      color: var(--muted);
-      max-width: 540px;
-      margin-bottom: 28px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    .hero-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-    .stat strong { display: block; font-size: 1.15rem; font-weight: 800; }
-    .stat span { font-size: 0.82rem; color: var(--muted); }
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-    /* Phone Mockup */
-    .mockup-wrap {
-      display: flex;
-      justify-content: center;
-      position: relative;
-    }
-    .phone {
-      width: 300px;
-      border-radius: 38px;
-      background: var(--card);
-      border: 8px solid #1e293b;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      padding: 14px;
-      color: var(--text);
-    }
-    .phone-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .gps-pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--accent);
-      font-weight: 700;
-    }
-    .map-box {
-      height: 155px;
-      border-radius: 18px;
-      background:
-        radial-gradient(circle at 52% 48%, var(--accent) 0 7px, rgba(0,210,255,0.22) 8px 22px, transparent 23px),
-        linear-gradient(135deg, #1b2838 0%, #0f172a 100%);
-      position: relative;
-      overflow: hidden;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-    }
-    .map-box::after {
-      content: "OpenStreetMap · Esri · Maxar";
-      position: absolute;
-      bottom: 8px;
-      right: 10px;
-      font-size: 0.62rem;
-      color: rgba(255,255,255,0.6);
-    }
-    .metrics-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .metric {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
-    .metric small { display: block; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
-    .metric strong { font-size: 1.35rem; font-weight: 800; color: var(--accent); }
-    .mock-cta {
-      width: 100%;
-      padding: 11px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #07101d;
-      font-weight: 800;
-      text-align: center;
-      font-size: 0.9rem;
-    }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
 
-    /* Sections */
-    section { padding: 72px 0; scroll-margin-top: 76px; }
-    .section-head {
-      text-align: center;
-      max-width: 660px;
-      margin: 0 auto 44px;
-    }
-    .section-head h2 {
-      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-    .section-head p { color: var(--muted); }
+.brand img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 0 14px var(--accent-glow);
+}
 
-    /* Feature Grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    }
-    .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: var(--pill-bg);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      margin-bottom: 16px;
-    }
-    .card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
-    .card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
-    .mini-ui {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      font-size: 0.85rem;
-    }
-    .bar-bg {
-      height: 8px;
-      border-radius: 999px;
-      background: var(--border);
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 4.5%;
-      min-width: 18px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .tag {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+.brand span {
+  color: var(--accent);
+}
 
-    /* Theme Switcher Showcase */
-    .theme-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px;
-      text-align: center;
-      box-shadow: var(--shadow);
-    }
-    .theme-buttons {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 26px;
-    }
-    .theme-btn {
-      padding: 16px;
-      border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .theme-btn:hover, .theme-btn.active {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .swatches { display: flex; gap: 6px; }
-    .swatch { width: 18px; height: 18px; border-radius: 999px; }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
 
-    /* Social & Video Showcase */
-    .social-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: center;
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--card)), color-mix(in srgb, var(--accent-2) 10%, var(--card)));
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px;
-      box-shadow: var(--shadow);
-    }
-    .video-frame {
-      width: 100%;
-      max-width: 340px;
-      justify-self: center;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #000;
-      box-shadow: var(--shadow);
-    }
-    .video-frame video {
-      width: 100%;
-      display: block;
-      object-fit: cover;
-    }
+.nav-links a:hover {
+  color: var(--accent);
+}
 
-    /* Contact Section */
-    .contact-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 40px;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 24px;
-    }
-    .contact-info {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .contact-info h2 {
-      font-size: 1.9rem;
-      font-weight: 800;
-    }
-    .contact-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 8px;
-    }
-    .contact-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 14px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    .contact-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(17, 28, 51, 0.9);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
 
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
-    .footer-links a:hover { color: var(--text); }
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
 
-    @media (max-width: 900px) {
-      .hero-grid, .features-grid, .social-grid { grid-template-columns: 1fr; }
-      .theme-buttons { grid-template-columns: repeat(2, 1fr); }
-      .nav-links { display: none; }
-      .hero { padding-top: 44px; }
-    }
-  </style>
+.lang-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #06101e;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #06101e;
+  box-shadow: 0 8px 24px rgba(6, 182, 212, 0.32);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(34, 211, 238, 0.45);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  border: 1px solid var(--card-border);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.08);
+}
+
+/* Hero */
+.hero {
+  padding: 68px 0 52px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--card-border);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.badge-orange {
+  background: rgba(255, 122, 0, 0.12);
+  border-color: rgba(255, 122, 0, 0.38);
+  color: #fb923c;
+}
+
+.badge-savings {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: var(--success);
+}
+
+.hero-brand-gif {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  object-fit: cover;
+  margin-bottom: 18px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.25), 0 0 42px rgba(255, 122, 0, 0.14);
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.65rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  margin-bottom: 18px;
+}
+
+.hero h1 .highlight {
+  background: linear-gradient(90deg, #67e8f9, #22d3ee, #ff7a00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  font-size: 1.08rem;
+  color: var(--text-muted);
+  max-width: 560px;
+  margin-bottom: 26px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.hero-meta strong {
+  color: var(--text-main);
+}
+
+/* Stat Strip */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 12px 0 36px;
+}
+
+.stat-box {
+  background: linear-gradient(180deg, rgba(17, 28, 51, 0.85), rgba(11, 19, 35, 0.85));
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+}
+
+.stat-box .num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.1;
+}
+
+.stat-box .num.orange {
+  color: var(--orange);
+}
+
+.stat-box .lbl {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* Phone Mockup */
+.phone-wrap {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.phone-glow {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.32), rgba(255, 122, 0, 0.08) 55%, transparent 72%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.phone {
+  position: relative;
+  width: 314px;
+  background: linear-gradient(180deg, #0f1b33 0%, #091121 100%);
+  border: 6px solid #1e293b;
+  border-radius: 36px;
+  padding: 20px 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(34, 211, 238, 0.25);
+}
+
+.phone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.metric-card {
+  background: rgba(17, 28, 51, 0.92);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.metric-card h4 {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.metric-big {
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.bar-row {
+  margin-top: 10px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.bar {
+  height: 7px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+}
+
+.bar > span.warn {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+/* Sections */
+section {
+  padding: 60px 0;
+}
+
+.section-head {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 42px;
+}
+
+.section-head h2 {
+  font-size: clamp(1.8rem, 3.5vw, 2.55rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.section-head p {
+  color: var(--text-muted);
+  font-size: 1.02rem;
+}
+
+/* Grids */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(17, 28, 51, 0.92), rgba(11, 19, 35, 0.92));
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  padding: 24px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 1.35rem;
+  margin-bottom: 16px;
+}
+
+.icon-box.orange {
+  background: rgba(255, 122, 0, 0.12);
+  border-color: rgba(255, 122, 0, 0.3);
+  color: var(--orange);
+}
+
+.card h3 {
+  font-size: 1.14rem;
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+/* Gallery */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.shot-card {
+  background: linear-gradient(180deg, rgba(17, 28, 51, 0.94), rgba(11, 19, 35, 0.94));
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.shot-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(34, 211, 238, 0.16);
+}
+
+.shot-frame {
+  width: 100%;
+  aspect-ratio: 9 / 19;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #060b14;
+  border: 1px solid #1e293b;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.shot-card h4 {
+  font-size: 0.82rem;
+  color: var(--text-main);
+  margin-bottom: 2px;
+  line-height: 1.25;
+}
+
+.shot-card p {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(3, 7, 14, 0.92);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox img {
+  max-width: min(92vw, 900px);
+  max-height: 86vh;
+  border-radius: 20px;
+  border: 2px solid rgba(34, 211, 238, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: rgba(17, 28, 51, 0.9);
+  color: var(--text-main);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* Messaging Showcase */
+.msg-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(13, 26, 51, 0.95) 0%, rgba(8, 22, 38, 0.95) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  border-radius: 28px;
+  padding: 40px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  font-size: 0.74rem;
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #06b6d4, #0284c7);
+  color: #06101e;
+  font-weight: 800;
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar.lg {
+  width: 36px;
+  height: 36px;
+  font-size: 0.85rem;
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(17, 28, 51, 0.92);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.chat-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.chat-time {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.chat-snippet {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  flex-shrink: 0;
+}
+
+/* Watch Mode Banner */
+.split-banner {
+  background: linear-gradient(135deg, #0d1a33 0%, #092435 100%);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  border-radius: 28px;
+  padding: 40px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.watch-mock {
+  width: 224px;
+  height: 224px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: radial-gradient(circle, #0e1e38 55%, #060b14 100%);
+  border: 9px solid #16302b;
+  box-shadow:
+    0 0 0 2px rgba(52, 211, 153, 0.45),
+    0 0 36px rgba(34, 211, 238, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  position: relative;
+}
+
+.watch-mock .bike-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--success);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.watch-mock .speed {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.watch-mock small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+.watch-stats {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+}
+
+.watch-queue-pill {
+  margin-top: 10px;
+  font-size: 0.66rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--success);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+}
+
+.flow-step {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 122, 0, 0.12);
+  border: 1px solid rgba(255, 122, 0, 0.32);
+  font-weight: 600;
+}
+
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--card-border);
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+/* Comparison Table */
+.compare-wrap {
+  max-width: 840px;
+  margin: 0 auto 40px;
+}
+
+.free-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 16px;
+  padding: 16px 18px;
+  font-size: 0.92rem;
+  color: #d1fae5;
+  margin-bottom: 20px;
+}
+
+.free-note-icon {
+  font-size: 1.15rem;
+  color: var(--success);
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.compare-card {
+  background: linear-gradient(180deg, rgba(17, 28, 51, 0.94), rgba(11, 19, 35, 0.94));
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 0.95rem;
+}
+
+.compare-table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  background: rgba(6, 11, 20, 0.45);
+}
+
+.compare-table thead th.pro-col {
+  color: var(--accent);
+}
+
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.compare-table td.free-val {
+  color: var(--text-muted);
+}
+
+.compare-table td.pro-val {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Pricing */
+.pricing-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 26px;
+}
+
+.pricing-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 0 36px rgba(34, 211, 238, 0.18);
+  position: relative;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+
+.price-old {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: rgba(248, 113, 113, 0.85);
+  text-decoration-thickness: 2px;
+}
+
+.price {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.price-note {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+.savings-pill {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.15);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: var(--success);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Languages Banner */
+.lang-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.lang-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(17, 28, 51, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+
+/* Social / Instagram Video Section */
+.social-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 36px;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(13, 26, 51, 0.95) 0%, rgba(16, 22, 36, 0.95) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  border-radius: 28px;
+  padding: 40px;
+}
+
+.video-frame {
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #060b14;
+  border: 2px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(34, 211, 238, 0.14);
+}
+
+.video-frame video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .social-grid {
+    grid-template-columns: 1fr;
+    padding: 28px 20px;
+  }
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 36px 0;
+  margin-top: 40px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-main);
+}
+
+.footer-brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
+@media (max-width: 1024px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .split-banner,
+  .msg-section,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .hero {
+    padding-top: 38px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+}
+</style>
 </head>
-<body data-theme="peloton">
-
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <span class="brand-icon">
-          <img src="logo.gif" alt="PedalTra Logo" />
-        </span>
-        <span>PedalTra</span>
-      </a>
-
-      <nav class="nav-links">
-        <a href="#ozellikler">Özellikler</a>
-        <a href="#temalar">Temalar</a>
-        <a href="#topluluk">Topluluk</a>
-        <a href="#iletisim">İletişim</a>
-      </nav>
-
-      <a href="#indir" class="btn btn-primary">Google Play'den İndir</a>
+<body>
+<header>
+  <div class="container nav">
+    <a href="#" class="brand">
+      <img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" />
+      <div>Pedal<span>Tra</span></div>
+    </a>
+    <nav class="nav-links">
+      <a href="#ozellikler" data-i18n="navFeatures">Özellikler</a>
+      <a href="#galeri" data-i18n="navGallery">Görseller</a>
+      <a href="#mesajlasma" data-i18n="navMessaging">Mesajlaşma</a>
+      <a href="#wear-os" data-i18n="navWear">Wear OS</a>
+      <a href="#topluluk" data-i18n="navSocial">Topluluk</a>
+      <a href="#pro" data-i18n="navPro">PedalTra Pro</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a href="#pro" class="btn btn-primary" data-i18n="navCta">Keşfet</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero" id="indir">
-      <div class="container hero-grid">
+<main class="container">
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <img src="assets/pedaltra-emblem.gif" alt="PedalTra animated emblem" class="hero-brand-gif" />
+      <br />
+      <div class="badge" data-i18n="heroBadge">✨ MGKSoft • Android &amp; Wear OS</div>
+      <h1 data-i18n-html="heroTitle">Her Pedalda <span class="highlight">Yapay Zeka</span>, Sensör ve Saat Ekosistemi</h1>
+      <p data-i18n="heroDesc">
+        PedalTra; canlı GPS sürüş kaydı, sanal garaj parça aşınma takibi, BLE nabız/kadans sensör desteği,
+        Gemini destekli AI Koç, karşılıklı mesajlaşma ve Wear OS akıllı saat modunu tek çatı altında birleştiren yeni nesil bisiklet uygulamasıdır.
+      </p>
+      <div class="hero-actions">
+        <a href="#ozellikler" class="btn btn-primary" data-i18n="heroCta1">Özellikleri İncele</a>
+        <a href="#wear-os" class="btn btn-outline" data-i18n="heroCta2">Wear OS Modunu Gör</a>
+      </div>
+      <div class="hero-meta">
+        <div data-i18n-html="metaMap"><strong>OpenStreetMap</strong> Ücretsiz Harita</div>
+        <div data-i18n-html="metaLang"><strong>9 Dil</strong> Tam Destek</div>
+        <div data-i18n-html="metaLive"><strong>BLE &amp; Wear OS</strong> Canlı Veri</div>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone-glow"></div>
+      <div class="phone" aria-label="PedalTra Sanal Garaj Önizlemesi">
+        <div class="phone-top">
+          <span data-i18n="phoneTop">PedalTra • Garaj</span>
+          <span style="color:#22d3ee; font-weight:700;">95.3 km</span>
+        </div>
+        <div class="metric-card">
+          <h4 data-i18n="phoneRideTitle">Aktif Sürüş Özeti</h4>
+          <div class="metric-big">10.3 km</div>
+          <div style="font-size:0.82rem; color:#94a3b8;" data-i18n="phoneAiNote">AI Koç: Harika tempo, bakım durumunuz güncel.</div>
+        </div>
+        <div class="metric-card">
+          <h4 data-i18n="phoneWearTitle">Ekipman Aşınma Takibi</h4>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="partChain">Zincir</span><span>1.420 / 2.200 km</span></div>
+            <div class="bar"><span style="width:65%;"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="partTire">Dış Lastik</span><span>2.180 / 3.200 km</span></div>
+            <div class="bar"><span style="width:68%;"></span></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="partBrake">Fren Balatası</span><span>2.940 / 3.500 km</span></div>
+            <div class="bar"><span class="warn" style="width:84%;"></span></div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:#22d3ee; padding:4px 4px 0;">
+          <span data-i18n="phoneBle">📡 BLE Sensör Bağlı</span>
+          <span data-i18n="phoneAnalyze">✦ Analiz Et</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Highlights Strip -->
+  <div class="stat-strip">
+    <div class="stat-box">
+      <div class="num" data-i18n="stat1Num">9 Dil</div>
+      <div class="lbl">TR, EN, DE, FR, ES, IT, NL, PL, JA</div>
+    </div>
+    <div class="stat-box">
+      <div class="num orange">Wear OS</div>
+      <div class="lbl" data-i18n="stat2Lbl">6 Haneli Kolay Eşleştirme</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">BLE</div>
+      <div class="lbl" data-i18n="stat3Lbl">Canlı Nabız &amp; Kadans Aktarımı</div>
+    </div>
+    <div class="stat-box">
+      <div class="num orange">Offline</div>
+      <div class="lbl" data-i18n="stat4Lbl">Çevrimdışı Kuyruk &amp; Otomatik Sync</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="ozellikler">
+    <div class="section-head">
+      <h2 data-i18n="featTitle">Tek Uygulamada Tüm Bisiklet Ekosistemi</h2>
+      <p data-i18n="featDesc">Akış, Garaj, Kaydet, AI Koç, Hedefler, Sürüşlerim ve Mesajlar deneyimi tek bakışta elinizin altında.</p>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <div class="icon-box">📍</div>
+        <h3 data-i18n="f1Title">Canlı GPS Sürüş Kaydı</h3>
+        <p data-i18n="f1Desc">Ekran kilitliyken kesintisiz arka plan konum takibi, OpenStreetMap tabanlı rota çizimi, anlık hız, mesafe ve tırmanış analizi.</p>
+      </article>
+      <article class="card">
+        <div class="icon-box">🛠️</div>
+        <h3 data-i18n="f2Title">Sanal Garaj &amp; Bakım</h3>
+        <p data-i18n="f2Desc">Zincir, lastik ve fren balatası gibi parçaların kilometre bazlı aşınma takibi, sıfırlama ve bakım zamanı uyarıları.</p>
+      </article>
+      <article class="card">
+        <div class="icon-box orange">📡</div>
+        <h3 data-i18n="f3Title">BLE Sensör Desteği</h3>
+        <p data-i18n="f3Desc">Ücretsiz planda 1 adet, Pro planda sınırsız BLE sensör ekleyip düzenleyerek canlı nabız ve sürüş verilerinizi anlık kaydedin.</p>
+      </article>
+      <article class="card">
+        <div class="icon-box">✨</div>
+        <h3 data-i18n="f4Title">AI Koç (Gemini Destekli)</h3>
+        <p data-i18n="f4Desc">Sürüş geçmişinize göre akıllı koçluk, rota önerisi, ekipman analizi ve bisiklet fotoğrafı doğrulama özellikleri.</p>
+      </article>
+      <article class="card">
+        <div class="icon-box">💬</div>
+        <h3 data-i18n="f5Title">Topluluk &amp; Mesajlaşma</h3>
+        <p data-i18n="f5Desc">Rotalarınızı topluluk akışında paylaşın, karşılıklı takipleştiğiniz bisikletçilerle doğrudan mesajlaşıp sürüş planlayın.</p>
+      </article>
+      <article class="card">
+        <div class="icon-box">📱</div>
+        <h3 data-i18n="f6Title">Paylaşım Stüdyosu</h3>
+        <p data-i18n="f6Desc">Sürüş sonrasında 9:16 Hikaye formatında ve şeffaf etiket PNG çıktılarıyla performansınızı sosyal medyada paylaşın.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Visual Gallery -->
+  <section id="galeri">
+    <div class="section-head">
+      <h2 data-i18n="galTitle">PedalTra Görsel Vitrini</h2>
+      <p data-i18n="galDesc">Büyütmek için herhangi bir görsele dokunun.</p>
+    </div>
+    <div class="gallery-grid">
+      <article class="shot-card" onclick="openLightbox('assets/screen-ride.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-ride.jpg" alt="Canlı GPS Sürüş Ekranı" />
+        </div>
+        <h4 data-i18n="g1Title">Canlı GPS &amp; Harita</h4>
+        <p data-i18n="g1Desc">CyclOSM harita, nabız ve telsiz</p>
+      </article>
+      <article class="shot-card" onclick="openLightbox('assets/screen-garage.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-garage.jpg" alt="Sanal Garaj Silverado" />
+        </div>
+        <h4 data-i18n="g2Title">Sanal Garaj &amp; Bakım</h4>
+        <p data-i18n="g2Desc">Bisiklet detayları ve aşınma takibi</p>
+      </article>
+      <article class="shot-card" onclick="openLightbox('assets/screen-ai.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-ai.jpg" alt="PedalTra AI Koç" />
+        </div>
+        <h4 data-i18n="g3Title">AI Koç</h4>
+        <p data-i18n="g3Desc">Akıllı antrenman ve bakım koçu</p>
+      </article>
+      <article class="shot-card" onclick="openLightbox('assets/screen-messages.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-messages.jpg" alt="PedalTra Mesajlar" />
+        </div>
+        <h4 data-i18n="g4Title">Mesajlar</h4>
+        <p data-i18n="g4Desc">Karşılıklı takipçi sohbetleri</p>
+      </article>
+      <article class="shot-card" onclick="openLightbox('assets/screen-goals.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-goals.jpg" alt="Hedefler ve Kupalar" />
+        </div>
+        <h4 data-i18n="g5Title">Hedefler &amp; Kupalar</h4>
+        <p data-i18n="g5Desc">Meydan okumalar ve istatistikler</p>
+      </article>
+      <article class="shot-card" onclick="openLightbox('assets/screen-settings.jpg')">
+        <div class="shot-frame">
+          <img src="assets/screen-settings.jpg" alt="Uygulama Ayarları ve Wear OS" />
+        </div>
+        <h4 data-i18n="g6Title">Ayarlar &amp; Wear OS</h4>
+        <p data-i18n="g6Desc">Tema, dil ve saat eşleştirme</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Mutual Follower Messaging -->
+  <section id="mesajlasma">
+    <div class="msg-section">
+      <div>
+        <div class="badge" data-i18n="msgBadge">💬 Topluluk • Karşılıklı Takip</div>
+        <h2 style="font-size:2rem; margin-bottom:12px;" data-i18n="msgTitle">Takipçiler Arasında Karşılıklı Mesajlaşma</h2>
+        <p style="color:#94a3b8;" data-i18n="msgDesc">
+          PedalTra’nın dahili Mesajlar deneyimiyle yalnızca karşılıklı takipleştiğiniz bisiklet dostlarınızla güvenli ve hızlı şekilde iletişim kurun.
+          Tek dokunuşla yeni sohbet başlatın, rota önerileri paylaşın ve hafta sonu sürüşlerinizi uygulama dışına çıkmadan organize edin.
+        </p>
+        <div class="pill-list">
+          <span class="pill" data-i18n="msgP1">Karşılıklı Takip Güvencesi</span>
+          <span class="pill" data-i18n="msgP2">Yeni Sohbet Başlatma</span>
+          <span class="pill" data-i18n="msgP3">Anlık Mesaj Geçmişi</span>
+          <span class="pill" data-i18n="msgP4">Sürüş Planlama</span>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone-glow"></div>
+        <div class="phone" aria-label="PedalTra Mesajlar Ekranı Önizlemesi">
+          <div class="phone-top">
+            <span data-i18n="msgPhoneTop">PedalTra • Mesajlar</span>
+            <span style="color:#22d3ee; font-weight:700;" data-i18n="msgOnline">● Çevrimiçi</span>
+          </div>
+          <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:8px; font-weight:600;" data-i18n="msgStartNew">Yeni sohbet başlat</div>
+          <div class="chip-row">
+            <div class="user-chip"><span class="avatar">A</span>Aslı K.</div>
+            <div class="user-chip"><span class="avatar">M</span>Mert Y.</div>
+            <div class="user-chip"><span class="avatar">E</span>Ece D.</div>
+          </div>
+          <div class="chat-list">
+            <div class="chat-item">
+              <span class="avatar lg">A</span>
+              <div class="chat-meta">
+                <div class="chat-head"><span>Aslı Kaya</span><span class="chat-time" data-i18n="chatTime1">Az önce</span></div>
+                <div class="chat-snippet" data-i18n="chatMsg1">Pazar sabahı sahil rotasına çıkıyor muyuz?</div>
+              </div>
+              <span class="unread-dot"></span>
+            </div>
+            <div class="chat-item">
+              <span class="avatar lg">M</span>
+              <div class="chat-meta">
+                <div class="chat-head"><span>Mert Yılmaz</span><span class="chat-time">18:05</span></div>
+                <div class="chat-snippet" data-i18n="chatMsg2">Sen: GPX rotasını birazdan paylaşıyorum.</div>
+              </div>
+            </div>
+            <div class="chat-item">
+              <span class="avatar lg">E</span>
+              <div class="chat-meta">
+                <div class="chat-head"><span>Ece Demir</span><span class="chat-time" data-i18n="chatTime3">Dün</span></div>
+                <div class="chat-snippet" data-i18n="chatMsg3">Lastik basıncını kaça ayarladın?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Wear OS -->
+  <section id="wear-os">
+    <div class="split-banner">
+      <div>
+        <div class="badge badge-orange" data-i18n="wearBadge">⌚ Wear OS • PRO Özelliği</div>
+        <h2 style="font-size:2rem; margin-bottom:12px;" data-i18n="wearTitle">Bileğinizde Canlı Sürüş Asistanı</h2>
+        <p style="color:#94a3b8;" data-i18n="wearDesc">
+          Telefonunuzu cebinizden çıkarmadan 6 haneli kodla saatinizi eşleştirin; sürüşe başlamadan önce garajınızdaki bisikleti
+          doğrudan saatten seçin ve yüksek kontrastlı temalarla sürüşünüzü yönetin. Bağlantı kopsa bile sürüşleriniz kuyrukta güvenle saklanır.
+        </p>
+        <div class="flow-steps">
+          <span class="flow-step" data-i18n="flow1">1. Başlat</span>
+          <span>→</span>
+          <span class="flow-step" data-i18n="flow2">2. Bisiklet Seç</span>
+          <span>→</span>
+          <span class="flow-step" data-i18n="flow3">3. 3-2-1 Geri Sayım</span>
+          <span>→</span>
+          <span class="flow-step" data-i18n="flow4">4. Otomatik Aktarım</span>
+        </div>
+        <div class="pill-list">
+          <span class="pill" data-i18n="wearP1">Anlık Hız (km/sa)</span>
+          <span class="pill" data-i18n="wearP2">Canlı Nabız (BPM)</span>
+          <span class="pill" data-i18n="wearP3">BLE Nabız Yayını</span>
+          <span class="pill" data-i18n="wearP4">GPS Doğruluk Kilidi</span>
+          <span class="pill" data-i18n="wearP5">Otomatik Tur &amp; Duraklatma</span>
+        </div>
+      </div>
+      <div>
+        <div class="watch-mock">
+          <div class="bike-tag">GRAVEL • GPS ±14m</div>
+          <div class="speed">28.4</div>
+          <small data-i18n="speedUnit">km/sa</small>
+          <div class="watch-stats">
+            <span>❤ 148</span>
+            <span>▲ 320m</span>
+          </div>
+          <div class="watch-queue-pill" data-i18n="watchSynced">✓ Sürüş aktarıldı</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Instagram / Community Video -->
+  <section id="topluluk">
+    <div class="social-grid">
+      <div>
+        <div class="badge">@pedaltra.app</div>
+        <h2 style="font-size:2rem; margin-bottom:12px;" data-i18n="socialTitle">Yol Hikayelerini Takip Et</h2>
+        <p style="color:#94a3b8; margin-bottom:22px;" data-i18n="socialDesc">
+          Yeni sürüş rotaları, güncelleme duyuruları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.
+        </p>
+        <a href="https://instagram.com/pedaltra.app" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="socialBtn">
+          Instagram'da Takip Et
+        </a>
+      </div>
+      <div class="video-frame">
+        <video src="assets/1000485785.mp4" autoplay loop muted playsinline controls></video>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing & Comparison -->
+  <section id="pro">
+    <div class="section-head">
+      <h2 data-i18n="proTitle">PedalTra Free &amp; Pro Karşılaştırması</h2>
+      <p data-i18n="proDesc">Abonelik yönetimi tek merkezden güvenle senkronize edilir. İstediğiniz zaman planınızı değiştirin.</p>
+    </div>
+
+    <div class="compare-wrap">
+      <div class="free-note">
+        <span class="free-note-icon">✔</span>
+        <div data-i18n="freeNote">
+          GPS kayıt, harita, GPX/FIT dışa aktarma, akış, mesajlar, hedefler ve ekipman takibi gibi temel bisiklet özellikleri Free planda da sınırsızdır.
+        </div>
+      </div>
+
+      <div class="compare-card">
+        <table class="compare-table" aria-label="Free and Pro Feature Comparison">
+          <thead>
+            <tr>
+              <th data-i18n="thFeature">Özellik</th>
+              <th>FREE</th>
+              <th class="pro-col">PRO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="row1">AI sürüş analizi</td>
+              <td class="free-val" data-i18n="row1Free">1 / gün</td>
+              <td class="pro-val" data-i18n="row1Pro">5 / gün</td>
+            </tr>
+            <tr>
+              <td data-i18n="row2">AI koç sorusu</td>
+              <td class="free-val" data-i18n="row2Free">5 / ay</td>
+              <td class="pro-val" data-i18n="row2Pro">15 / gün</td>
+            </tr>
+            <tr>
+              <td data-i18n="row3">Trend &amp; rota yorumu</td>
+              <td class="free-val" data-i18n="offLabel">Kapalı</td>
+              <td class="pro-val" data-i18n="onLabel">Açık</td>
+            </tr>
+            <tr>
+              <td data-i18n="row4">Garaj bisikletleri</td>
+              <td class="free-val" data-i18n="row4Free">1 bisiklet</td>
+              <td class="pro-val" data-i18n="unlimited">Sınırsız</td>
+            </tr>
+            <tr>
+              <td data-i18n="row5">BLE Sensör desteği</td>
+              <td class="free-val" data-i18n="row5Free">1 sensör</td>
+              <td class="pro-val" data-i18n="unlimited">Sınırsız</td>
+            </tr>
+            <tr>
+              <td data-i18n="row6">Wear OS saat eşleştirme</td>
+              <td class="free-val" data-i18n="offLabel">Kapalı</td>
+              <td class="pro-val" data-i18n="onLabel">Açık</td>
+            </tr>
+            <tr>
+              <td data-i18n="row7">Sürüşte Telsiz</td>
+              <td class="free-val" data-i18n="offLabel">Kapalı</td>
+              <td class="pro-val" data-i18n="onLabel">Açık</td>
+            </tr>
+            <tr>
+              <td data-i18n="row8">Diğer tüm özellikler</td>
+              <td class="free-val" data-i18n="unlimited">Sınırsız</td>
+              <td class="pro-val" data-i18n="unlimited">Sınırsız</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <article class="card pricing-card featured">
         <div>
-          <span class="badge">🚲 MGKsoft · v11.0</span>
-          <h1>Her Sürüşünü <span class="gradient-text">Akıllıca Yönet</span></h1>
-          <p>
-            Canlı GPS rota kaydı, sanal garaj ve parça yıpranma takibi, topluluk akışı ve yapay zeka destekli koçun tek uygulamada. İster asfaltta performans kovala, ister gravel ve MTB patikalarını keşfet.
-          </p>
-          <div class="hero-actions">
-            <a href="https://play.google.com/store" target="_blank" rel="noopener" class="btn btn-primary">
-              ▶ Google Play (Android)
-            </a>
-            <a href="#iletisim" class="btn btn-ghost">İletişim</a>
+          <div class="badge badge-savings" style="margin-bottom:12px;" data-i18n="yearlyBadge">%17 Tasarruf • En Avantajlı</div>
+          <h3 data-i18n="yearlyTitle">Yıllık Pro</h3>
+          <div class="price-row">
+            <span class="price-old">$24</span>
+            <span class="price">$20</span>
           </div>
-          <div class="hero-stats">
-            <div class="stat">
-              <strong>±2 m</strong>
-              <span>GPS Doğruluğu</span>
-            </div>
-            <div class="stat">
-              <strong>4 Tema</strong>
-              <span>Kişisel Arayüz</span>
-            </div>
-            <div class="stat">
-              <strong>AI Koç</strong>
-              <span>Sohbet & Akıllı Plan</span>
-            </div>
+          <div class="price-note" data-i18n="yearlyNote">Aylık yaklaşık $1.67 • Yıllık faturalandırılır</div>
+          <div class="savings-pill" data-i18n="yearlySave">$4 tasarruf (%17 avantaj)</div>
+          <p data-i18n="yearlyDesc">Tüm yıl boyunca geniş AI koçluk hakları, Wear OS eşleştirme, sınırsız garaj bisikleti ve sınırsız BLE sensör desteği.</p>
+        </div>
+      </article>
+      <article class="card pricing-card">
+        <div>
+          <h3 data-i18n="quarterlyTitle">3 Aylık Pro</h3>
+          <div class="price-row">
+            <span class="price">$6</span>
           </div>
+          <div class="price-note" data-i18n="quarterlyNote">Aylık $2.00 • 3 ayda bir faturalandırılır</div>
+          <p data-i18n="quarterlyDesc">Sezon boyu kesintisiz sürüş takibi, Wear OS senkronizasyonu ve tüm Pro özelliklere erişim.</p>
         </div>
-
-        <div class="mockup-wrap">
-          <div class="phone" aria-label="PedalTra Kaydet ekranı önizlemesi">
-            <div class="phone-top">
-              <strong>● Hazır</strong>
-              <span class="gps-pill">GPS Hazır · ±2 m</span>
-            </div>
-            <div class="map-box"></div>
-            <div class="metrics-row">
-              <div class="metric">
-                <small>Anlık Hız</small>
-                <strong>28.4</strong>
-                <small>km/sa</small>
-              </div>
-              <div class="metric">
-                <small>Mesafe</small>
-                <strong>24.6</strong>
-                <small>km</small>
-              </div>
-            </div>
-            <div class="mock-cta">▶ Sürüşü Başlat</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Özellikler -->
-    <section id="ozellikler">
-      <div class="container">
-        <div class="section-head">
-          <h2>Bisiklet Tutkunları İçin <span class="gradient-text">Hepsi Bir Arada</span></h2>
-          <p>Sürüş anından bakım takvimine kadar her kilometren düzenli ve kontrol altında.</p>
-        </div>
-
-        <div class="features-grid">
-          <article class="card">
-            <div class="icon-box">📍</div>
-            <h3>Canlı GPS ve Rota Kaydı</h3>
-            <p>Uydu ve harita destekli altyapıyla anlık hız, süre, ortalama hız, mesafe ve tırmanış verilerini kesintisiz kaydet.</p>
-            <div class="mini-ui">
-              <strong>OpenStreetMap · Esri · Maxar</strong>
-              <div class="tags">
-                <span class="tag">📷 Fotoğraf Çek</span>
-                <span class="tag">📌 Nokta Ekle</span>
-                <span class="tag">✍️ Manuel Ekle</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="icon-box">🔧</div>
-            <h3>Sanal Garaj & Parça Ömrü</h3>
-            <p>Bisikletlerini, kadro/lastik/grupset detaylarını kaydet; zincir ve diğer parçaların yıpranma durumunu kilometre bazlı takip et.</p>
-            <div class="mini-ui">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Silverado · Mosso GVL703</strong>
-                <span>96.6 km</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:8px;">
-                <span>Zincir Ömrü</span>
-                <span>96 / 2200 km</span>
-              </div>
-              <div class="bar-bg"><div class="bar-fill"></div></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="icon-box">✨</div>
-            <h3>PedalTra AI Koç</h3>
-            <p>Yapay zeka destekli koçunla sohbet et; antrenman planı, gravel lastik basıncı, tırmanış taktiği ve bisiklet bakımı için anında öneri al.</p>
-            <div class="mini-ui">
-              <strong>Koç Sohbet & Akıllı Plan</strong>
-              <div class="tags">
-                <span class="tag">“Bu hafta antrenman planı öner”</span>
-                <span class="tag">“Gravel lastik basıncı kaç olmalı?”</span>
-              </div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="icon-box">🏆</div>
-            <h3>Topluluk, Akış ve Hedefler</h3>
-            <p>Dilersen garajındaki bisikletleri diğer kullanıcılarla paylaş, kişisel hedefler belirle ve topluluk akışında sürüş ilhamı yakala.</p>
-            <div class="mini-ui">
-              <strong>Sürüş & Garaj Paylaşımı</strong>
-              <div class="tags">
-                <span class="tag">Akış</span>
-                <span class="tag">Topluluk Garajı</span>
-                <span class="tag">Kilometre Hedefleri</span>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- İnteraktif Tema Vitrini -->
-    <section id="temalar">
-      <div class="container">
-        <div class="theme-panel">
-          <span class="badge">Kişiselleştirilebilir Arayüz</span>
-          <h2>Sürüş Tarzına Göre <span class="gradient-text">Tema Seç</span></h2>
-          <p style="color:var(--muted);max-width:560px;margin:10px auto 0;">
-            Aşağıdaki butonlara tıklayarak uygulamadaki 4 özgün temayı bu sayfada canlı olarak deneyebilirsin.
-          </p>
-
-          <div class="theme-buttons">
-            <button class="theme-btn" data-set-theme="asfalt">
-              <span class="swatches">
-                <span class="swatch" style="background:#a3e635"></span>
-                <span class="swatch" style="background:#00d2ff"></span>
-              </span>
-              Asfalt & Lime
-            </button>
-            <button class="theme-btn" data-set-theme="alpin">
-              <span class="swatches">
-                <span class="swatch" style="background:#1d4ed8"></span>
-                <span class="swatch" style="background:#059669"></span>
-              </span>
-              Alpin Gün Işığı
-            </button>
-            <button class="theme-btn" data-set-theme="gravel">
-              <span class="swatches">
-                <span class="swatch" style="background:#f97316"></span>
-                <span class="swatch" style="background:#10b981"></span>
-              </span>
-              Gravel Toprak
-            </button>
-            <button class="theme-btn active" data-set-theme="peloton">
-              <span class="swatches">
-                <span class="swatch" style="background:#00d2ff"></span>
-                <span class="swatch" style="background:#ff7a00"></span>
-              </span>
-              Gece Pelotonu
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Topluluk & Video -->
-    <section id="topluluk">
-      <div class="container">
-        <div class="social-grid">
-          <div>
-            <span class="badge">@pedaltra.app</span>
-            <h2 style="font-size:2rem;font-weight:800;margin-bottom:10px;">Yol Hikayelerini Takip Et</h2>
-            <p style="color:var(--muted);max-width:500px;margin-bottom:22px;">
-              Yeni sürüş rotaları, güncelleme duyuruları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.
-            </p>
-            <a href="https://instagram.com/pedaltra.app" target="_blank" rel="noopener" class="btn btn-primary">
-              Instagram'da Takip Et
-            </a>
-          </div>
-          <div class="video-frame">
-            <video src="1000485785.mp4" autoplay loop muted playsinline controls></video>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- İletişim (Çapa / Anchor Bölümü) -->
-    <section id="iletisim">
-      <div class="container">
-        <div class="contact-card">
-          <div class="contact-info">
-            <span class="badge">Destek & İletişim</span>
-            <h2>Bizimle <span class="gradient-text">İletişime Geç</span></h2>
-            <p style="color:var(--muted);max-width:520px;">
-              PedalTra ile ilgili soru, öneri, geri bildirim veya iş birlikleri için doğrudan e-posta gönderebilirsiniz.
-            </p>
-            <div class="contact-meta">
-              <span class="contact-pill">🏢 MGKsoft</span>
-              <a class="contact-pill" href="mailto:gkoylu@gmail.com">✉️ gkoylu@gmail.com</a>
-            </div>
-          </div>
-          <a href="mailto:gkoylu@gmail.com" class="btn btn-primary">E-posta Gönder</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div>© 2026 <strong>PedalTra</strong> · Geliştirici: <strong>MGKsoft</strong></div>
-      <div class="footer-links">
-        <a href="https://mgksoft-sudo.github.io/pedaltra-privacy/" target="_blank" rel="noopener">Gizlilik Politikası</a>
-        <a href="mailto:gkoylu@gmail.com">gkoylu@gmail.com</a>
-        <span>Sürüm: v11.0</span>
-      </div>
+      </article>
     </div>
-  </footer>
 
-  <script>
-    const buttons = document.querySelectorAll('[data-set-theme]');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const theme = btn.getAttribute('data-set-theme');
-        document.body.setAttribute('data-theme', theme);
-        buttons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
-  </script>
+    <div class="lang-strip" aria-label="Supported Languages">
+      <span class="lang-chip">🇹🇷 Türkçe</span>
+      <span class="lang-chip">🇬🇧 English</span>
+      <span class="lang-chip">🇩🇪 Deutsch</span>
+      <span class="lang-chip">🇫🇷 Français</span>
+      <span class="lang-chip">🇪🇸 Español</span>
+      <span class="lang-chip">🇮🇹 Italiano</span>
+      <span class="lang-chip">🇳🇱 Nederlands</span>
+      <span class="lang-chip">🇵🇱 Polski</span>
+      <span class="lang-chip">🇯🇵 日本語</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" />
+      <span data-i18n-html="footerLoc"><strong>MGKSoft</strong> • Darıca / Kocaeli, Türkiye</span>
+    </div>
+    <div>pedaltra.com • gkoylu@gmail.com</div>
+    <div data-i18n="footerCopy">© 2026 PedalTra — Tüm hakları saklıdır.</div>
+  </div>
+</footer>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <button type="button" class="lightbox-close" aria-label="Close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="PedalTra preview" />
+</div>
+
+<script>
+const translations = {
+  tr: {
+    pageTitle: "PedalTra — Akıllı Bisiklet Asistanı | MGKSoft",
+    navFeatures: "Özellikler",
+    navGallery: "Görseller",
+    navMessaging: "Mesajlaşma",
+    navWear: "Wear OS",
+    navSocial: "Topluluk",
+    navPro: "PedalTra Pro",
+    navCta: "Keşfet",
+    heroBadge: "✨ MGKSoft • Android & Wear OS",
+    heroTitle: 'Her Pedalda <span class="highlight">Yapay Zeka</span>, Sensör ve Saat Ekosistemi',
+    heroDesc: "PedalTra; canlı GPS sürüş kaydı, sanal garaj parça aşınma takibi, BLE nabız/kadans sensör desteği, Gemini destekli AI Koç, karşılıklı mesajlaşma ve Wear OS akıllı saat modunu tek çatı altında birleştiren yeni nesil bisiklet uygulamasıdır.",
+    heroCta1: "Özellikleri İncele",
+    heroCta2: "Wear OS Modunu Gör",
+    metaMap: "<strong>OpenStreetMap</strong> Ücretsiz Harita",
+    metaLang: "<strong>9 Dil</strong> Tam Destek",
+    metaLive: "<strong>BLE &amp; Wear OS</strong> Canlı Veri",
+    phoneTop: "PedalTra • Garaj",
+    phoneRideTitle: "Aktif Sürüş Özeti",
+    phoneAiNote: "AI Koç: Harika tempo, bakım durumunuz güncel.",
+    phoneWearTitle: "Ekipman Aşınma Takibi",
+    partChain: "Zincir",
+    partTire: "Dış Lastik",
+    partBrake: "Fren Balatası",
+    phoneBle: "📡 BLE Sensör Bağlı",
+    phoneAnalyze: "✦ Analiz Et",
+    stat1Num: "9 Dil",
+    stat2Lbl: "6 Haneli Kolay Eşleştirme",
+    stat3Lbl: "Canlı Nabız & Kadans Aktarımı",
+    stat4Lbl: "Çevrimdışı Kuyruk & Otomatik Sync",
+    featTitle: "Tek Uygulamada Tüm Bisiklet Ekosistemi",
+    featDesc: "Akış, Garaj, Kaydet, AI Koç, Hedefler, Sürüşlerim ve Mesajlar deneyimi tek bakışta elinizin altında.",
+    f1Title: "Canlı GPS Sürüş Kaydı",
+    f1Desc: "Ekran kilitliyken kesintisiz arka plan konum takibi, OpenStreetMap tabanlı rota çizimi, anlık hız, mesafe ve tırmanış analizi.",
+    f2Title: "Sanal Garaj & Bakım",
+    f2Desc: "Zincir, lastik ve fren balatası gibi parçaların kilometre bazlı aşınma takibi, sıfırlama ve bakım zamanı uyarıları.",
+    f3Title: "BLE Sensör Desteği",
+    f3Desc: "Ücretsiz planda 1 adet, Pro planda sınırsız BLE sensör ekleyip düzenleyerek canlı nabız ve sürüş verilerinizi anlık kaydedin.",
+    f4Title: "AI Koç (Gemini Destekli)",
+    f4Desc: "Sürüş geçmişinize göre akıllı koçluk, rota önerisi, ekipman analizi ve bisiklet fotoğrafı doğrulama özellikleri.",
+    f5Title: "Topluluk & Mesajlaşma",
+    f5Desc: "Rotalarınızı topluluk akışında paylaşın, karşılıklı takipleştiğiniz bisikletçilerle doğrudan mesajlaşıp sürüş planlayın.",
+    f6Title: "Paylaşım Stüdyosu",
+    f6Desc: "Sürüş sonrasında 9:16 Hikaye formatında ve şeffaf etiket PNG çıktılarıyla performansınızı sosyal medyada paylaşın.",
+    galTitle: "PedalTra Görsel Vitrini",
+    galDesc: "Gerçek uygulama ekranlarını büyütmek için üzerine dokunun.",
+    g1Title: "Canlı GPS & Harita",
+    g1Desc: "CyclOSM harita, nabız ve telsiz",
+    g2Title: "Sanal Garaj & Bakım",
+    g2Desc: "Bisiklet detayları ve aşınma takibi",
+    g3Title: "AI Koç",
+    g3Desc: "Akıllı antrenman ve bakım koçu",
+    g4Title: "Mesajlar",
+    g4Desc: "Karşılıklı takipçi sohbetleri",
+    g5Title: "Hedefler & Kupalar",
+    g5Desc: "Meydan okumalar ve istatistikler",
+    g6Title: "Ayarlar & Wear OS",
+    g6Desc: "Tema, dil ve saat eşleştirme",
+    msgBadge: "💬 Topluluk • Karşılıklı Takip",
+    msgTitle: "Takipçiler Arasında Karşılıklı Mesajlaşma",
+    msgDesc: "PedalTra’nın dahili Mesajlar deneyimiyle yalnızca karşılıklı takipleştiğiniz bisiklet dostlarınızla güvenli ve hızlı şekilde iletişim kurun. Tek dokunuşla yeni sohbet başlatın, rota önerileri paylaşın ve hafta sonu sürüşlerinizi uygulama dışına çıkmadan organize edin.",
+    msgP1: "Karşılıklı Takip Güvencesi",
+    msgP2: "Yeni Sohbet Başlatma",
+    msgP3: "Anlık Mesaj Geçmişi",
+    msgP4: "Sürüş Planlama",
+    msgPhoneTop: "PedalTra • Mesajlar",
+    msgOnline: "● Çevrimiçi",
+    msgStartNew: "Yeni sohbet başlat",
+    chatTime1: "Az önce",
+    chatMsg1: "Pazar sabahı sahil rotasına çıkıyor muyuz?",
+    chatMsg2: "Sen: GPX rotasını birazdan paylaşıyorum.",
+    chatTime3: "Dün",
+    chatMsg3: "Lastik basıncını kaça ayarladın?",
+    wearBadge: "⌚ Wear OS • PRO Özelliği",
+    wearTitle: "Bileğinizde Canlı Sürüş Asistanı",
+    wearDesc: "Telefonunuzu cebinizden çıkarmadan 6 haneli kodla saatinizi eşleştirin; sürüşe başlamadan önce garajınızdaki bisikleti doğrudan saatten seçin ve yüksek kontrastlı temalarla sürüşünüzü yönetin. Bağlantı kopsa bile sürüşleriniz kuyrukta güvenle saklanır.",
+    flow1: "1. Başlat",
+    flow2: "2. Bisiklet Seç",
+    flow3: "3. 3-2-1 Geri Sayım",
+    flow4: "4. Otomatik Aktarım",
+    wearP1: "Anlık Hız (km/sa)",
+    wearP2: "Canlı Nabız (BPM)",
+    wearP3: "BLE Nabız Yayını",
+    wearP4: "GPS Doğruluk Kilidi",
+    wearP5: "Otomatik Tur & Duraklatma",
+    speedUnit: "km/sa",
+    watchSynced: "✓ Sürüş aktarıldı",
+    proTitle: "PedalTra Free & Pro Karşılaştırması",
+    proDesc: "Abonelik yönetimi tek merkezden güvenle senkronize edilir. İstediğiniz zaman planınızı değiştirin.",
+    freeNote: "GPS kayıt, harita, GPX/FIT dışa aktarma, akış, mesajlar, hedefler ve ekipman takibi gibi temel bisiklet özellikleri Free planda da sınırsızdır.",
+    thFeature: "Özellik",
+    row1: "AI sürüş analizi",
+    row1Free: "1 / gün",
+    row1Pro: "5 / gün",
+    row2: "AI koç sorusu",
+    row2Free: "5 / ay",
+    row2Pro: "15 / gün",
+    row3: "Trend & rota yorumu",
+    row4: "Garaj bisikletleri",
+    row4Free: "1 bisiklet",
+    row5: "BLE Sensör desteği",
+    row5Free: "1 sensör",
+    row6: "Wear OS saat eşleştirme",
+    row7: "Sürüşte Telsiz",
+    row8: "Diğer tüm özellikler",
+    offLabel: "Kapalı",
+    onLabel: "Açık",
+    unlimited: "Sınırsız",
+    yearlyBadge: "%17 Tasarruf • En Avantajlı",
+    yearlyTitle: "Yıllık Pro",
+    yearlyNote: "Aylık yaklaşık $1.67 • Yıllık faturalandırılır",
+    yearlySave: "$4 tasarruf (%17 avantaj)",
+    yearlyDesc: "Tüm yıl boyunca geniş AI koçluk hakları, Wear OS eşleştirme, sınırsız garaj bisikleti ve sınırsız BLE sensör desteği.",
+    quarterlyTitle: "3 Aylık Pro",
+    quarterlyNote: "Aylık $2.00 • 3 ayda bir faturalandırılır",
+    quarterlyDesc: "Sezon boyu kesintisiz sürüş takibi, Wear OS senkronizasyonu ve tüm Pro özelliklere erişim.",
+    footerLoc: "<strong>MGKSoft</strong> • Darıca / Kocaeli, Türkiye",
+    socialTitle: "Yol Hikayelerini Takip Et",
+    socialDesc: "Yeni sürüş rotaları, güncelleme duyuruları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.",
+    socialBtn: "Instagram'da Takip Et",
+    footerCopy: "© 2026 PedalTra — Tüm hakları saklıdır."
+  },
+  en: {
+    pageTitle: "PedalTra — Smart Cycling Assistant | MGKSoft",
+    navFeatures: "Features",
+    navGallery: "Visuals",
+    navMessaging: "Messaging",
+    navWear: "Wear OS",
+    navSocial: "Community",
+    navPro: "PedalTra Pro",
+    navCta: "Explore",
+    heroBadge: "✨ MGKSoft • Android & Wear OS",
+    heroTitle: 'AI, Sensors & Watch Ecosystem on <span class="highlight">Every Ride</span>',
+    heroDesc: "PedalTra is a next-generation cycling app uniting live GPS ride tracking, virtual garage wear monitoring, BLE heart-rate & cadence sensors, Gemini-powered AI Coach, mutual messaging, and a dedicated Wear OS companion app.",
+    heroCta1: "Explore Features",
+    heroCta2: "See Wear OS Mode",
+    metaMap: "<strong>OpenStreetMap</strong> Free Maps",
+    metaLang: "<strong>9 Languages</strong> Full Support",
+    metaLive: "<strong>BLE &amp; Wear OS</strong> Live Data",
+    phoneTop: "PedalTra • Garage",
+    phoneRideTitle: "Active Ride Summary",
+    phoneAiNote: "AI Coach: Great pace, your bike maintenance is up to date.",
+    phoneWearTitle: "Component Wear Tracking",
+    partChain: "Chain",
+    partTire: "Outer Tire",
+    partBrake: "Brake Pads",
+    phoneBle: "📡 BLE Sensor Connected",
+    phoneAnalyze: "✦ Analyze",
+    stat1Num: "9 Langs",
+    stat2Lbl: "6-Digit Quick Pairing",
+    stat3Lbl: "Live Heart Rate & Cadence",
+    stat4Lbl: "Offline Queue & Auto Sync",
+    featTitle: "The Complete Cycling Ecosystem in One App",
+    featDesc: "Feed, Garage, Record, AI Coach, Goals, My Rides, and Messages at your fingertips.",
+    f1Title: "Live GPS Ride Recording",
+    f1Desc: "Reliable background location tracking even with the screen off, OpenStreetMap routing, live speed, distance, and elevation stats.",
+    f2Title: "Virtual Garage & Maintenance",
+    f2Desc: "Track mileage-based wear for chains, tires, and brake pads with one-tap resets and service alerts.",
+    f3Title: "BLE Sensor Support",
+    f3Desc: "Add and manage 1 BLE sensor on Free or unlimited BLE sensors on Pro to record live heart-rate and riding metrics.",
+    f4Title: "AI Coach (Gemini Powered)",
+    f4Desc: "Personalized coaching based on your ride history, route suggestions, gear analysis, and bike photo verification.",
+    f5Title: "Community & Messaging",
+    f5Desc: "Share your routes on the community feed and message mutual followers directly to plan your next ride.",
+    f6Title: "Share Studio",
+    f6Desc: "Export crisp 9:16 Story cards and transparent PNG stat stickers to share your rides on social media.",
+    galTitle: "PedalTra Visual Showcase",
+    galDesc: "Tap any real app screenshot to view it full size.",
+    g1Title: "Live GPS & Map",
+    g1Desc: "CyclOSM map, heart rate & radio",
+    g2Title: "Virtual Garage & Care",
+    g2Desc: "Bike specs and component wear",
+    g3Title: "AI Coach",
+    g3Desc: "Smart training & maintenance coach",
+    g4Title: "Messages",
+    g4Desc: "Mutual follower chats",
+    g5Title: "Goals & Trophies",
+    g5Desc: "Challenges and stats",
+    g6Title: "Settings & Wear OS",
+    g6Desc: "Themes, language & watch pairing",
+    msgBadge: "💬 Community • Mutual Followers",
+    msgTitle: "Direct Messaging for Mutual Followers",
+    msgDesc: "Communicate safely and quickly only with riders you mutually follow. Start a new chat in one tap, share GPX routes, and organize weekend group rides without leaving PedalTra.",
+    msgP1: "Mutual Follow Privacy",
+    msgP2: "Instant New Chat",
+    msgP3: "Live Message History",
+    msgP4: "Ride Planning",
+    msgPhoneTop: "PedalTra • Messages",
+    msgOnline: "● Online",
+    msgStartNew: "Start new chat",
+    chatTime1: "Just now",
+    chatMsg1: "Are we riding the coastal route Sunday morning?",
+    chatMsg2: "You: Sharing the GPX route shortly.",
+    chatTime3: "Yesterday",
+    chatMsg3: "What tire pressure are you running?",
+    wearBadge: "⌚ Wear OS • PRO Feature",
+    wearTitle: "Live Ride Assistant on Your Wrist",
+    wearDesc: "Pair your watch with a 6-digit code, pick a bike directly from your garage before starting, and ride with high-contrast themes. Even without a connection, rides are queued offline and synced automatically.",
+    flow1: "1. Start",
+    flow2: "2. Pick Bike",
+    flow3: "3. 3-2-1 Countdown",
+    flow4: "4. Auto Sync",
+    wearP1: "Live Speed (km/h)",
+    wearP2: "Live Heart Rate (BPM)",
+    wearP3: "BLE HR Broadcast",
+    wearP4: "GPS Accuracy Lock",
+    wearP5: "Auto-Lap & Auto-Pause",
+    speedUnit: "km/h",
+    watchSynced: "✓ Ride synced",
+    proTitle: "PedalTra Free & Pro Comparison",
+    proDesc: "Subscriptions sync securely from a single hub. Switch or manage your plan anytime.",
+    freeNote: "Core cycling features including GPS recording, maps, GPX/FIT export, feed, messaging, goals, and gear tracking are unlimited on the Free plan.",
+    thFeature: "Feature",
+    row1: "AI ride analysis",
+    row1Free: "1 / day",
+    row1Pro: "5 / day",
+    row2: "AI coach questions",
+    row2Free: "5 / month",
+    row2Pro: "15 / day",
+    row3: "Trend & route insights",
+    row4: "Garage bikes",
+    row4Free: "1 bike",
+    row5: "BLE sensor support",
+    row5Free: "1 sensor",
+    row6: "Wear OS watch pairing",
+    row7: "Live Ride Walkie-Talkie",
+    row8: "All other features",
+    offLabel: "Off",
+    onLabel: "On",
+    unlimited: "Unlimited",
+    yearlyBadge: "Save 17% • Best Value",
+    yearlyTitle: "Annual Pro",
+    yearlyNote: "About $1.67/month • Billed annually",
+    yearlySave: "Save $4 (17% off)",
+    yearlyDesc: "Generous year-round AI coaching limits, Wear OS pairing, unlimited garage bikes, and unlimited BLE sensor support.",
+    quarterlyTitle: "3-Month Pro",
+    quarterlyNote: "$2.00/month • Billed every 3 months",
+    quarterlyDesc: "Full-season ride tracking, Wear OS sync, and complete access to all Pro features.",
+    footerLoc: "<strong>MGKSoft</strong> • Darıca / Kocaeli, Türkiye",
+    socialTitle: "Follow the Road Stories",
+    socialDesc: "Join us on Instagram for new riding routes, update announcements, and PedalTra community highlights.",
+    socialBtn: "Follow on Instagram",
+    footerCopy: "© 2026 PedalTra — All rights reserved."
+  }
+};
+
+function applyLanguage(lang) {
+  const dict = translations[lang] || translations.tr;
+  document.documentElement.lang = lang;
+  document.title = dict.pageTitle;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-html");
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+  });
+
+  try {
+    localStorage.setItem("pedaltra_showcase_lang", lang);
+  } catch (_) {}
+}
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang")));
+});
+
+function openLightbox(src) {
+  const lb = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  img.src = src;
+  lb.classList.add("open");
+}
+
+function closeLightbox() {
+  document.getElementById("lightbox").classList.remove("open");
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeLightbox();
+});
+
+let initialLang = "tr";
+try {
+  const saved = localStorage.getItem("pedaltra_showcase_lang");
+  if (saved === "tr" || saved === "en") initialLang = saved;
+} catch (_) {}
+applyLanguage(initialLang);
+</script>
 </body>
 </html>
