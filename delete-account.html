@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PedalTra – Hesap Silme / Account Deletion</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --card: #131c24;
+      --border: #24323f;
+      --text: #e8eef4;
+      --muted: #9fb0bf;
+      --accent: #c8ff00;
+      --danger: #ff5c5c;
+      --danger-bg: rgba(255, 92, 92, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 48px;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .brand span {
+      color: var(--accent);
+    }
+    .lang-switch {
+      display: flex;
+      gap: 8px;
+    }
+    .lang-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #0b1116;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+      line-height: 1.3;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 24px 0 10px;
+      color: var(--accent);
+    }
+    p, li {
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+    ul, ol {
+      padding-left: 20px;
+      margin: 8px 0 0;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .alert {
+      background: var(--danger-bg);
+      border: 1px solid rgba(255, 92, 92, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 20px;
+      font-size: 0.94rem;
+    }
+    .alert strong {
+      color: var(--danger);
+    }
+    .email-btn {
+      display: inline-block;
+      margin-top: 12px;
+      background: var(--accent);
+      color: #0b1116;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Pedal<span>Tra</span></div>
+      <div class="lang-switch">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">Türkçe</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <!-- TURKISH -->
+    <main class="card" id="content-tr">
+      <h1>PedalTra Hesap ve Veri Silme</h1>
+      <p class="muted">Geliştirici: MGKSoft &bull; Son güncelleme: Aralık 2026</p>
+      <p>
+        PedalTra hesabınızı ve hesabınızla ilişkili tüm verileri dilediğiniz zaman uygulama içinden anında silebilir veya uygulamaya erişiminiz yoksa e-posta yoluyla silme talebi oluşturabilirsiniz.
+      </p>
+
+      <h2>1. Uygulama İçinden Kalıcı Silme (Önerilen)</h2>
+      <ol>
+        <li>PedalTra uygulamasını açın ve hesabınıza giriş yapın.</li>
+        <li><strong>Profil</strong> menüsüne gidin.</li>
+        <li>Sayfanın alt kısmındaki <strong>Kalıcı Hesap Sil</strong> butonuna dokunun.</li>
+        <li>Açılan uyarı penceresinde <strong>Hesabımı Kalıcı Olarak Sil</strong> seçeneğini onaylayın.</li>
+      </ol>
+
+      <h2>2. Web / E-posta Üzerinden Silme Talebi</h2>
+      <p>
+        Uygulamayı sildiyseniz veya giriş yapamıyorsanız, kayıtlı e-posta adresinizden aşağıdaki adrese konu satırına <strong>"PedalTra Hesap Silme Talebi"</strong> yazarak e-posta gönderebilirsiniz. Talebiniz en geç 7 iş günü içinde işleme alınır ve silme işlemi tamamlandığında tarafınıza bilgi verilir.
+      </p>
+      <a class="email-btn" href="mailto:gkoylu@gmail.com?subject=PedalTra%20Hesap%20Silme%20Talebi">
+        gkoylu@gmail.com adresine talep gönder
+      </a>
+
+      <h2>Silinen Veriler</h2>
+      <ul>
+        <li>Hesap profili bilgileri (ad, e-posta, profil fotoğrafı, kimlik doğrulama kaydı)</li>
+        <li>Sürüş kayıtları, GPS rotaları ve Wear OS antrenman verileri</li>
+        <li>Sanal garaj, bisiklet, ekipman ve bakım geçmişi kayıtları</li>
+        <li>Yapay zeka koçluk planları ve bildirim tercihleri</li>
+      </ul>
+
+      <h2>Saklanan Veriler</h2>
+      <p>
+        Hesap silme işlemi tamamlandığında kişisel verileriniz ve sürüş geçmişiniz kalıcı olarak silinir ve geri getirilemez. Yalnızca yürürlükteki yasal ve mali yükümlülükler gereği Google Play tarafından işlenen ödeme/fatura kayıtları, ilgili platform politikaları kapsamında saklanır.
+      </p>
+
+      <div class="alert">
+        <strong>Önemli Abonelik Uyarısı:</strong> Hesabınızı silmek, aktif bir Google Play aboneliğini otomatik olarak <strong>iptal etmez</strong>. Ücretlendirmenin durması için lütfen <em>Google Play Store &rarr; Ödemeler ve abonelikler &rarr; Abonelikler</em> bölümünden aboneliğinizi ayrıca iptal edin. İleride yeni bir hesapla yeniden kayıt olup abone olabilirsiniz; ancak eski verileriniz geri getirilemez.
+      </div>
+    </main>
+
+    <!-- ENGLISH -->
+    <main class="card hidden" id="content-en">
+      <h1>PedalTra Account &amp; Data Deletion</h1>
+      <p class="muted">Developer: MGKSoft &bull; Last updated: December 2026</p>
+      <p>
+        You can permanently delete your PedalTra account and all associated data directly within the app at any time, or submit a deletion request by email if you no longer have access to the app.
+      </p>
+
+      <h2>1. Delete Permanently Inside the App (Recommended)</h2>
+      <ol>
+        <li>Open the PedalTra app and sign in to your account.</li>
+        <li>Go to the <strong>Profile</strong> screen.</li>
+        <li>Scroll to the bottom and tap <strong>Delete Account Permanently</strong>.</li>
+        <li>Confirm by tapping <strong>Delete My Account Permanently</strong> in the warning dialog.</li>
+      </ol>
+
+      <h2>2. Request Deletion via Email</h2>
+      <p>
+        If you have uninstalled the app or cannot sign in, please send an email from your registered email address with the subject line <strong>"PedalTra Account Deletion Request"</strong>. Requests are processed within 7 business days, and you will be notified once deletion is complete.
+      </p>
+      <a class="email-btn" href="mailto:gkoylu@gmail.com?subject=PedalTra%20Account%20Deletion%20Request">
+        Email gkoylu@gmail.com
+      </a>
+
+      <h2>Data That Is Deleted</h2>
+      <ul>
+        <li>Account profile information (name, email, avatar, authentication record)</li>
+        <li>Ride logs, GPS routes, and Wear OS workout data</li>
+        <li>Virtual garage, bikes, equipment, and maintenance logs</li>
+        <li>AI coaching plans and notification preferences</li>
+      </ul>
+
+      <h2>Data That May Be Retained</h2>
+      <p>
+        Once your account is deleted, all personal data and ride history are permanently removed and cannot be recovered. Only payment and billing records processed by Google Play may be retained as required by applicable law and platform policies.
+      </p>
+
+      <div class="alert">
+        <strong>Important Subscription Notice:</strong> Deleting your PedalTra account does <strong>not</strong> automatically cancel an active Google Play subscription. To prevent future charges, please cancel your subscription separately in <em>Google Play Store &rarr; Payments &amp; subscriptions &rarr; Subscriptions</em>. You may sign up and subscribe again later, but previously deleted data cannot be restored.
+      </div>
+    </main>
+
+    <footer>
+      &copy; 2026 MGKSoft &bull; PedalTra
+    </footer>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.getElementById('content-tr').classList.toggle('hidden', lang !== 'tr');
+      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.documentElement.lang = lang;
+    }
+  </script>
+</body>
+</html>
