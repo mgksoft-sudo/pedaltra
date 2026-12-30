@@ -1,2624 +1,976 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PedalTra — Akıllı Bisiklet Asistanı | MGKSoft</title>
-  <meta name="description" content="PedalTra; canlı GPS sürüş kaydı, 3-2-1 tam ekran sürüş modu, 3D arazi uçuş animasyonu, Gece Kokpiti, sanal garaj, BLE sensör, Gemini AI Koç, peloton telsizi ve Wear OS saat modunu tek çatı altında birleştiren yeni nesil bisiklet uygulamasıdır." />
-  <meta name="theme-color" content="#050a14" />
-  <meta property="og:title" content="PedalTra — Akıllı Bisiklet Asistanı | MGKSoft" />
-  <meta property="og:description" content="Android & Wear OS için canlı GPS, 3D Flyover, AI Koç, Peloton Lobisi ve 9 dil destekli akıllı bisiklet ekosistemi." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/pedaltra-logo.jpg" />
-  <link rel="icon" type="image/jpeg" href="assets/pedaltra-logo.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-dark: #050a14;
-      --bg-navy: #0a1324;
-      --bg-card: rgba(13, 23, 42, 0.78);
-      --bg-card-solid: #0d172a;
-      --border: rgba(34, 211, 238, 0.16);
-      --border-soft: rgba(148, 163, 184, 0.14);
-      --accent: #22d3ee;
-      --accent-strong: #06b6d4;
-      --accent-glow: rgba(34, 211, 238, 0.28);
-      --lime: #c6ff00;
-      --lime-soft: rgba(198, 255, 0, 0.14);
-      --orange: #ff7a00;
-      --orange-soft: rgba(255, 122, 0, 0.14);
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --radius-lg: 24px;
-      --radius-xl: 30px;
-      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --theme-preview-accent: #c6ff00;
-      --theme-preview-bg: #0b1116;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--font-body);
-      background: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.62;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    /* Ambient Mesh Background */
-    .bg-mesh {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 60% 45% at 15% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 85% 8%, rgba(255, 122, 0, 0.10), transparent 60%),
-        radial-gradient(ellipse 55% 45% at 50% 92%, rgba(6, 182, 212, 0.12), transparent 65%),
-        var(--bg-dark);
-    }
-    .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
-    }
-
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; }
-    img, video { max-width: 100%; }
-
-    .container {
-      width: min(1200px, 92%);
-      margin: 0 auto;
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(5, 10, 20, 0.78);
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 13px 0;
-      gap: 14px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-      flex-shrink: 0;
-    }
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      object-fit: cover;
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      box-shadow: 0 0 18px rgba(34, 211, 238, 0.25);
-    }
-    .brand span { color: var(--accent); }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .nav-links a {
-      transition: color 0.2s ease;
-      white-space: nowrap;
-    }
-    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .lang-switch {
-      display: inline-flex;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .lang-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-      color: #05101f;
-      box-shadow: 0 2px 12px rgba(34, 211, 238, 0.35);
-    }
-
-    .mobile-toggle {
-      display: none;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text-main);
-      font-size: 1.15rem;
-      cursor: pointer;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mobile-drawer {
-      display: none;
-      padding: 12px 0 18px;
-      border-top: 1px solid var(--border-soft);
-      flex-direction: column;
-      gap: 6px;
-    }
-    .mobile-drawer.open { display: flex; }
-    .mobile-drawer a {
-      padding: 10px 12px;
-      border-radius: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.94rem;
-    }
-    .mobile-drawer a:hover {
-      background: rgba(34, 211, 238, 0.08);
-      color: var(--accent);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.93rem;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-      cursor: pointer;
-      border: none;
-      white-space: nowrap;
-    }
-    .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
-    .btn-primary {
-      background: linear-gradient(135deg, #67e8f9 0%, var(--accent) 45%, var(--accent-strong) 100%);
-      color: #04101e;
-      box-shadow: 0 8px 26px rgba(6, 182, 212, 0.32);
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 34px rgba(34, 211, 238, 0.45);
-    }
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover {
-      border-color: var(--accent);
-      background: rgba(34, 211, 238, 0.10);
-      transform: translateY(-1px);
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(34, 211, 238, 0.10);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      margin-bottom: 18px;
-    }
-    .badge-new {
-      background: var(--lime-soft);
-      border-color: rgba(198, 255, 0, 0.35);
-      color: var(--lime);
-    }
-    .badge-pro {
-      background: var(--orange-soft);
-      border-color: rgba(255, 122, 0, 0.38);
-      color: #ff9c42;
-    }
-    .badge-soon {
-      background: rgba(251, 191, 36, 0.12);
-      border-color: rgba(251, 191, 36, 0.35);
-      color: var(--amber);
-    }
-    .badge-savings {
-      background: rgba(52, 211, 153, 0.14);
-      border-color: rgba(52, 211, 153, 0.4);
-      color: var(--emerald);
-    }
-
-    .dot-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
-      animation: dotPulse 1.8s infinite;
-      flex-shrink: 0;
-    }
-    @keyframes dotPulse {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-    }
-
-    /* Hero */
-    .hero {
-      padding: 58px 0 42px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
-      align-items: center;
-    }
-    .hero-emblem-wrap {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .hero-emblem-ring {
-      width: 78px;
-      height: 78px;
-      padding: 4px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--orange));
-      box-shadow: 0 0 32px rgba(34, 211, 238, 0.35), 0 0 18px rgba(255, 122, 0, 0.2);
-      flex-shrink: 0;
-    }
-    .hero-emblem-ring img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #060b14;
-      display: block;
-    }
-    .hero h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.15rem, 4.7vw, 3.65rem);
-      line-height: 1.07;
-      letter-spacing: -0.03em;
-      margin-bottom: 18px;
-    }
-    .hero h1 .highlight {
-      background: linear-gradient(90deg, #67e8f9 0%, #22d3ee 48%, #c6ff00 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .hero p {
-      font-size: 1.06rem;
-      color: var(--text-muted);
-      max-width: 580px;
-      margin-bottom: 26px;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 20px 26px;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-    .hero-meta div {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .hero-meta strong { color: var(--text-main); }
-
-    /* Phone Mockup */
-    .phone-wrap {
-      display: flex;
-      justify-content: center;
-      position: relative;
-    }
-    .phone-glow {
-      position: absolute;
-      width: 340px;
-      height: 340px;
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.28), rgba(255, 122, 0, 0.08) 55%, transparent 72%);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-    .phone {
-      position: relative;
-      width: 318px;
-      background: linear-gradient(180deg, #0f1b33 0%, #070e1c 100%);
-      border: 6px solid #1e293b;
-      border-radius: 38px;
-      padding: 18px 16px 20px;
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.68),
-        0 0 0 1px rgba(34, 211, 238, 0.26),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-    .phone-notch {
-      width: 84px;
-      height: 5px;
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 999px;
-      margin: 0 auto 14px;
-    }
-    .phone-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-    .metric-card {
-      background: rgba(15, 27, 51, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 11px;
-    }
-    .metric-card h4 {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .metric-big {
-      font-family: var(--font-mono);
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-    .bar-row { margin-top: 10px; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .bar {
-      height: 7px;
-      background: rgba(148, 163, 184, 0.16);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar > span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
-    }
-    .bar > span.warn {
-      background: linear-gradient(90deg, #f59e0b, var(--orange));
-    }
-    .phone-footer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      padding: 6px 4px 0;
-    }
-
-    /* Highlights Strip */
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 12px;
-      margin: 18px 0 26px;
-    }
-    .kpi-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 15px 14px;
-      text-align: center;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(34, 211, 238, 0.42);
-    }
-    .kpi-val {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 3px;
-    }
-    .kpi-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    /* Sections */
-    section { padding: 62px 0; }
-    .section-head {
-      text-align: center;
-      max-width: 720px;
-      margin: 0 auto 42px;
-    }
-    .section-head h2 {
-      font-family: var(--font-display);
-      font-size: clamp(1.75rem, 3.4vw, 2.55rem);
-      letter-spacing: -0.025em;
-      margin-bottom: 12px;
-      line-height: 1.15;
-    }
-    .section-head p {
-      color: var(--text-muted);
-      font-size: 1.02rem;
-    }
-
-    /* Grids & Cards */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
-    .pricing-grid { max-width: 840px; margin: 0 auto; }
-
-    .card {
-      background: linear-gradient(180deg, rgba(16, 28, 52, 0.88), rgba(9, 17, 32, 0.90));
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-      position: relative;
-      overflow: hidden;
-    }
-    .card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 0% 0%, rgba(34, 211, 238, 0.08), transparent 55%);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(34, 211, 238, 0.48);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
-    }
-    .card:hover::before { opacity: 1; }
-
-    .card-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: rgba(34, 211, 238, 0.11);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.32rem;
-      flex-shrink: 0;
-    }
-    .icon-box.orange {
-      background: rgba(255, 122, 0, 0.12);
-      border-color: rgba(255, 122, 0, 0.3);
-    }
-    .icon-box.lime {
-      background: rgba(198, 255, 0, 0.12);
-      border-color: rgba(198, 255, 0, 0.32);
-    }
-    .icon-box.emerald {
-      background: rgba(52, 211, 153, 0.12);
-      border-color: rgba(52, 211, 153, 0.32);
-    }
-    .tag-mini {
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: var(--text-muted);
-      background: rgba(15, 23, 42, 0.65);
-    }
-    .tag-mini.new {
-      color: var(--lime);
-      border-color: rgba(198, 255, 0, 0.38);
-      background: rgba(198, 255, 0, 0.10);
-    }
-    .tag-mini.pro {
-      color: #ff9c42;
-      border-color: rgba(255, 122, 0, 0.38);
-      background: rgba(255, 122, 0, 0.10);
-    }
-    .tag-mini.free {
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.35);
-      background: rgba(52, 211, 153, 0.10);
-    }
-    .card h3 {
-      font-family: var(--font-display);
-      font-size: 1.12rem;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-
-    /* Interactive 3-2-1 Countdown & Full-Screen Feature Showcase */
-    .countdown-showcase {
-      background: linear-gradient(135deg, rgba(11, 22, 42, 0.95) 0%, rgba(7, 17, 30, 0.95) 100%);
-      border: 1px solid rgba(198, 255, 0, 0.28);
-      border-radius: var(--radius-xl);
-      padding: 36px;
-      display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 36px;
-      align-items: center;
-      margin-bottom: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(198, 255, 0, 0.05);
-    }
-    .countdown-showcase h3 {
-      font-family: var(--font-display);
-      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
-      margin-bottom: 12px;
-      line-height: 1.18;
-    }
-    .check-list {
-      list-style: none;
-      display: grid;
-      gap: 9px;
-      margin: 18px 0 20px;
-    }
-    .check-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.91rem;
-      color: #cbd5e1;
-    }
-    .check-list li span.ck {
-      color: var(--lime);
-      font-weight: 800;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    /* Mini Interactive Phone Simulator */
-    .sim-phone-shell {
-      width: 268px;
-      height: 416px;
-      margin: 0 auto;
-      border-radius: 34px;
-      border: 6px solid #1e293b;
-      background: #081220;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(198, 255, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-    }
-    .sim-map-bg {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 60% 42%, rgba(34, 211, 238, 0.16), transparent 55%),
-        linear-gradient(180deg, #0b192c 0%, #091322 100%);
-      transition: all 0.3s ease;
-    }
-    .sim-route-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.9;
-    }
-    .sim-hud-top {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 14px 0;
-      font-size: 0.69rem;
-      font-family: var(--font-mono);
-      color: #cbd5e1;
-    }
-    .sim-pill {
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(5, 10, 20, 0.72);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      backdrop-filter: blur(8px);
-    }
-    .sim-pill.auto-paused {
-      color: var(--amber);
-      border-color: rgba(251, 191, 36, 0.5);
-    }
-    .sim-pill.recording {
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.5);
-    }
-    .sim-stats-float {
-      position: relative;
-      z-index: 3;
-      margin: auto 12px 10px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: rgba(5, 10, 20, 0.76);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      backdrop-filter: blur(10px);
-      display: flex;
-      justify-content: space-between;
-      text-align: center;
-      font-family: var(--font-mono);
-      transition: transform 0.28s ease;
-    }
-    .sim-stats-float.nav-hidden { transform: translateY(44px); }
-    .sim-stat-val { font-size: 1rem; font-weight: 800; color: #f8fafc; }
-    .sim-stat-lbl { font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
-
-    .sim-bottom-nav {
-      position: relative;
-      z-index: 4;
-      height: 46px;
-      background: rgba(9, 17, 31, 0.96);
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      text-align: center;
-      font-size: 0.56rem;
-      color: var(--text-muted);
-      transition: transform 0.28s ease, opacity 0.28s ease;
-    }
-    .sim-bottom-nav .nav-active { color: var(--accent); font-weight: 700; }
-    .sim-bottom-nav.hidden {
-      transform: translateY(100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Glassmorphism Countdown Overlay */
-    .sim-countdown-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      background: rgba(4, 9, 18, 0.78);
-      backdrop-filter: blur(12px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.24s ease;
-    }
-    .sim-countdown-overlay.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .ring-wrap {
-      position: relative;
-      width: 128px;
-      height: 128px;
-      display: grid;
-      place-items: center;
-    }
-    .ring-wrap svg {
-      position: absolute;
-      inset: 0;
-      transform: rotate(-90deg);
-    }
-    .ring-num {
-      font-family: var(--font-display);
-      font-size: 3.1rem;
-      font-weight: 700;
-      color: var(--lime);
-      text-shadow: 0 0 24px rgba(198, 255, 0, 0.45);
-      transition: transform 0.22s ease;
-    }
-    .ring-num.go { font-size: 1.8rem; color: var(--emerald); }
-    .sim-controls {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-      margin-top: 14px;
-    }
-    .sim-btn {
-      border: 1px solid var(--border);
-      background: rgba(15, 27, 51, 0.85);
-      color: var(--text-main);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .sim-btn:hover { border-color: var(--accent); background: rgba(34, 211, 238, 0.14); }
-    .sim-btn.primary {
-      background: var(--lime);
-      color: #071018;
-      border-color: var(--lime);
-    }
-    .sim-btn.warn {
-      border-color: rgba(251, 191, 36, 0.45);
-      color: var(--amber);
-    }
-
-    /* Bento Grid for New & Advanced Features */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-    .theme-preview-box {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--theme-preview-bg);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: background 0.25s ease, border-color 0.25s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .theme-preview-label {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--theme-preview-accent);
-    }
-    .swatch-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .swatch-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .swatch-btn:hover, .swatch-btn.active {
-      transform: scale(1.18);
-      border-color: #ffffff;
-      box-shadow: 0 0 10px currentColor;
-    }
-    .status-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .status-chip {
-      font-family: var(--font-mono);
-      font-size: 0.67rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-    }
-    .status-chip.ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
-    .status-chip.est { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
-    .status-chip.gap { color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
-
-    /* Gallery Showcase */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .shot-card {
-      background: linear-gradient(180deg, rgba(16, 28, 52, 0.9), rgba(9, 17, 32, 0.92));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 14px;
-      cursor: zoom-in;
-      transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .shot-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(34, 211, 238, 0.55);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
-    }
-    .shot-frame {
-      background: #060d18;
-      border-radius: 16px;
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      min-height: 290px;
-      max-height: 360px;
-    }
-    .shot-frame img {
-      max-height: 344px;
-      width: auto;
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      display: block;
-      object-fit: contain;
-    }
-    .shot-meta h4 {
-      font-family: var(--font-display);
-      font-size: 1rem;
-      margin-bottom: 2px;
-    }
-    .shot-meta p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    /* Messaging Section */
-    .msg-section {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-      align-items: center;
-      background: linear-gradient(135deg, rgba(13, 26, 51, 0.94) 0%, rgba(7, 20, 36, 0.94) 100%);
-      border: 1px solid rgba(34, 211, 238, 0.24);
-      border-radius: var(--radius-xl);
-      padding: 40px;
-    }
-    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
-    .user-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px 5px 5px;
-      border-radius: 999px;
-      background: rgba(34, 211, 238, 0.10);
-      border: 1px solid rgba(34, 211, 238, 0.22);
-      font-size: 0.74rem;
-      white-space: nowrap;
-    }
-    .avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #06b6d4, #0284c7);
-      color: #06101e;
-      font-weight: 800;
-      font-size: 0.7rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .avatar.lg { width: 36px; height: 36px; font-size: 0.85rem; }
-    .chat-list { display: flex; flex-direction: column; gap: 10px; }
-    .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(15, 27, 51, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
-    }
-    .chat-meta { flex: 1; min-width: 0; }
-    .chat-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .chat-time { font-size: 0.68rem; font-weight: 500; color: var(--text-muted); }
-    .chat-snippet { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex-shrink: 0; }
-
-    /* Wear OS Banner */
-    .split-banner {
-      background: linear-gradient(135deg, #0c1931 0%, #072234 100%);
-      border: 1px solid rgba(34, 211, 238, 0.28);
-      border-radius: var(--radius-xl);
-      padding: 40px;
-      display: grid;
-      grid-template-columns: 1.22fr 0.78fr;
-      gap: 32px;
-      align-items: center;
-    }
-    .flow-steps {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .flow-step {
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: rgba(5, 10, 20, 0.55);
-      border: 1px solid rgba(34, 211, 238, 0.24);
-    }
-    .watch-mock {
-      width: 228px;
-      height: 228px;
-      border-radius: 50%;
-      margin: 0 auto;
-      background: radial-gradient(circle, #0e1e38 52%, #050a14 100%);
-      border: 9px solid #1e293b;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.48), 0 0 42px rgba(34, 211, 238, 0.16), 0 22px 52px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      position: relative;
-    }
-    .watch-mock::after {
-      content: '';
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      border: 2px dashed rgba(34, 211, 238, 0.25);
-      animation: spinSlow 24s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes spinSlow { to { transform: rotate(360deg); } }
-    .watch-mock .speed {
-      font-family: var(--font-mono);
-      font-size: 2.45rem;
-      font-weight: 800;
-      color: var(--accent);
-      line-height: 1;
-      text-shadow: 0 0 22px rgba(34, 211, 238, 0.4);
-    }
-    .heart-beat { display: inline-block; animation: beat 0.9s ease-in-out infinite; }
-    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
-
-    .pill-list { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
-    .pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      background: rgba(34, 211, 238, 0.09);
-      border: 1px solid var(--border);
-      font-size: 0.83rem;
-      color: var(--text-main);
-    }
-
-    /* Roadmap Section */
-    .roadmap-card {
-      background: linear-gradient(180deg, rgba(16, 26, 46, 0.78), rgba(9, 15, 28, 0.84));
-      border: 1px dashed rgba(251, 191, 36, 0.34);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      position: relative;
-    }
-    .world-radar {
-      width: 100%;
-      height: 104px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(52, 211, 153, 0.14), transparent 62%),
-        repeating-radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.12) 0 1px, transparent 1px 22px),
-        #060d18;
-      border: 1px solid rgba(34, 211, 238, 0.18);
-      position: relative;
-      overflow: hidden;
-    }
-    .radar-pin {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 12px var(--emerald);
-      animation: dotPulse 2s infinite;
-    }
-    .radar-pin.past {
-      width: 7px;
-      height: 7px;
-      background: var(--orange);
-      box-shadow: 0 0 8px rgba(255, 122, 0, 0.7);
-      animation: none;
-      opacity: 0.78;
-    }
-
-    /* Community / Instagram Video Section */
-    .community-card {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 36px;
-      align-items: center;
-      background: linear-gradient(135deg, rgba(16, 26, 48, 0.94), rgba(20, 14, 34, 0.9));
-      border: 1px solid rgba(255, 122, 0, 0.25);
-      border-radius: var(--radius-xl);
-      padding: 36px;
-    }
-    .video-wrap {
-      max-width: 310px;
-      margin: 0 auto;
-      border-radius: 24px;
-      padding: 6px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.45), rgba(255, 122, 0, 0.45));
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
-    }
-    .video-wrap video {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 19px;
-      background: #050a14;
-    }
-
-    /* Pricing & Comparison */
-    .compare-wrap { max-width: 840px; margin: 0 auto 38px; }
-    .free-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      background: rgba(52, 211, 153, 0.10);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      border-radius: 16px;
-      padding: 15px 18px;
-      font-size: 0.92rem;
-      color: #d1fae5;
-      margin-bottom: 18px;
-    }
-    .compare-card {
-      background: linear-gradient(180deg, rgba(16, 28, 52, 0.92), rgba(10, 18, 34, 0.94));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      overflow-x: auto;
-    }
-    .compare-table { width: 100%; border-collapse: collapse; text-align: left; }
-    .compare-table th, .compare-table td {
-      padding: 14px 20px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      font-size: 0.93rem;
-    }
-    .compare-table thead th {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      background: rgba(5, 10, 20, 0.5);
-    }
-    .compare-table thead th.pro-col { color: var(--accent); }
-    .compare-table tbody tr:last-child td { border-bottom: none; }
-    .compare-table td.free-val { color: var(--text-muted); }
-    .compare-table td.pro-val { color: var(--accent); font-weight: 700; }
-
-    .pricing-card {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 32px 26px;
-    }
-    .pricing-card.featured {
-      border-color: var(--accent);
-      box-shadow: 0 0 40px rgba(34, 211, 238, 0.16);
-    }
-    .price-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 14px 0 8px; }
-    .price-old { font-size: 1.35rem; font-weight: 700; color: var(--text-muted); text-decoration: line-through; text-decoration-color: rgba(248, 113, 113, 0.85); text-decoration-thickness: 2px; }
-    .price { font-family: var(--font-display); font-size: 2.75rem; font-weight: 700; color: var(--accent); line-height: 1; }
-    .price-note { font-size: 0.89rem; color: var(--text-muted); margin-bottom: 14px; }
-    .savings-pill {
-      display: inline-block;
-      margin-bottom: 16px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(52, 211, 153, 0.15);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: var(--emerald);
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    /* 9 Languages Strip */
-    .lang-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 46px;
-    }
-    .lang-chip {
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(13, 23, 42, 0.82);
-      border: 1px solid var(--border-soft);
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border-soft);
-      padding: 34px 0 42px;
-      margin-top: 34px;
-      color: var(--text-muted);
-      font-size: 0.89rem;
-    }
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .footer-brand img {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      object-fit: cover;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-    }
-
-    /* Lightbox Modal */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(3, 7, 14, 0.92);
-      backdrop-filter: blur(12px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      padding: 24px;
-      gap: 14px;
-    }
-    .lightbox.open { display: flex; }
-    .lightbox img {
-      max-height: 82vh;
-      max-width: min(92vw, 960px);
-      width: auto;
-      height: auto;
-      border-radius: 16px;
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
-      object-fit: contain;
-    }
-    .lightbox-caption {
-      color: #e2e8f0;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-align: center;
-    }
-    .lightbox-close, .lightbox-prev, .lightbox-next {
-      position: fixed;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(15, 23, 42, 0.85);
-      color: #f8fafc;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      font-size: 1.4rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: all 0.2s ease;
-    }
-    .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .lightbox-close { top: 20px; right: 20px; }
-    .lightbox-prev { left: 20px; top: 50%; transform: translateY(-50%); }
-    .lightbox-next { right: 20px; top: 50%; transform: translateY(-50%); }
-
-    /* Reveal animation */
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .reveal { opacity: 1; transform: none; transition: none; }
-      .dot-pulse, .watch-mock::after, .heart-beat { animation: none; }
-    }
-
-    /* Responsive */
-    @media (max-width: 1024px) {
-      .kpi-strip { grid-template-columns: repeat(3, 1fr); }
-      .gallery-grid, .bento-grid, .grid-3 { grid-template-columns: repeat(2, 1fr); }
-      .nav-links { gap: 14px; font-size: 0.85rem; }
-    }
-    @media (max-width: 860px) {
-      .nav-links { display: none; }
-      .mobile-toggle { display: inline-flex; }
-      .hero, .countdown-showcase, .msg-section, .split-banner, .community-card, .grid-2 {
-        grid-template-columns: 1fr;
-      }
-      .hero { padding-top: 34px; gap: 36px; }
-      .countdown-showcase, .msg-section, .split-banner, .community-card { padding: 26px 20px; }
-    }
-    @media (max-width: 600px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
-      .gallery-grid, .bento-grid, .grid-3 { grid-template-columns: 1fr; }
-      .compare-table th, .compare-table td { padding: 11px 12px; font-size: 0.83rem; }
-      .lightbox-prev, .lightbox-next { top: auto; bottom: 20px; transform: none; }
-      .lightbox-prev { left: 26%; }
-      .lightbox-next { right: 26%; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PedalTra — Akıllı Bisiklet Asistanı | MGKSoft</title>
+<meta name="description" content="PedalTra; canlı GPS sürüş kaydı, 3-2-1 tam ekran sürüş modu, 3D arazi uçuş animasyonu, Gece Kokpiti, sanal garaj, BLE sensör, Gemini AI Koç, peloton telsizi ve Wear OS saat modunu tek çatı altında birleştiren yeni nesil bisiklet uygulamasıdır." />
+<meta name="theme-color" content="#050a14" />
+<meta property="og:title" content="PedalTra — Akıllı Bisiklet Asistanı | MGKSoft" />
+<meta property="og:description" content="Android & Wear OS için canlı GPS, 3D Flyover, AI Koç, Peloton Lobisi ve 9 dil destekli akıllı bisiklet ekosistemi." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="assets/pedaltra-logo.jpg" />
+<link rel="icon" type="image/jpeg" href="assets/pedaltra-logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root {--bg-dark:#050a14;--bg-navy:#0a1324;--bg-card:rgba(13,23,42,0.78);--bg-card-solid:#0d172a;--border:rgba(34,211,238,0.16);--border-soft:rgba(148,163,184,0.14);--accent:#22d3ee;--accent-strong:#06b6d4;--accent-glow:rgba(34,211,238,0.28);--lime:#c6ff00;--lime-soft:rgba(198,255,0,0.14);--orange:#ff7a00;--orange-soft:rgba(255,122,0,0.14);--emerald:#34d399;--amber:#fbbf24;--text-main:#f1f5f9;--text-muted:#94a3b8;--text-dim:#64748b;--radius-lg:24px;--radius-xl:30px;--font-display:'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-body:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;--font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--theme-preview-accent:#c6ff00;--theme-preview-bg:#0b1116;}
+* {box-sizing:border-box;margin:0;padding:0;}
+html {scroll-behavior:smooth;}
+body {font-family:var(--font-body);background:var(--bg-dark);color:var(--text-main);line-height:1.62;overflow-x:hidden;min-height:100vh;}
+.bg-mesh {position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse 60% 45% at 15% 0%,rgba(34,211,238,0.16),transparent 60%),radial-gradient(ellipse 50% 40% at 85% 8%,rgba(255,122,0,0.10),transparent 60%),radial-gradient(ellipse 55% 45% at 50% 92%,rgba(6,182,212,0.12),transparent 65%),var(--bg-dark);}
+.bg-grid {position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,0.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 85% 75% at 50% 25%,#000 35%,transparent 100%);}
+a {color:inherit;text-decoration:none;}
+button {font-family:inherit;}
+img,video {max-width:100%;}
+.container {width:min(1200px,92%);margin:0 auto;}
+header {position:sticky;top:0;z-index:120;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(5,10,20,0.78);border-bottom:1px solid var(--border-soft);}
+.nav {display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:14px;}
+.brand {display:flex;align-items:center;gap:11px;font-family:var(--font-display);font-weight:700;font-size:1.25rem;letter-spacing:-0.02em;flex-shrink:0;}
+.brand img {width:38px;height:38px;border-radius:11px;object-fit:cover;border:1px solid rgba(34,211,238,0.35);box-shadow:0 0 18px rgba(34,211,238,0.25);}
+.brand span {color:var(--accent);}
+.nav-links {display:flex;align-items:center;gap:20px;font-size:0.9rem;font-weight:500;color:var(--text-muted);}
+.nav-links a {transition:color 0.2s ease;white-space:nowrap;}
+.nav-links a:hover,.nav-links a.active {color:var(--accent);}
+.nav-actions {display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.lang-switch {display:inline-flex;background:rgba(15,23,42,0.85);border:1px solid var(--border-soft);border-radius:999px;padding:3px;gap:2px;}
+.lang-btn {border:none;background:transparent;color:var(--text-muted);font-size:0.78rem;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;transition:all 0.2s ease;}
+.lang-btn.active {background:linear-gradient(135deg,var(--accent),var(--accent-strong));color:#05101f;box-shadow:0 2px 12px rgba(34,211,238,0.35);}
+.mobile-toggle {display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--border-soft);background:rgba(15,23,42,0.85);color:var(--text-main);font-size:1.15rem;cursor:pointer;align-items:center;justify-content:center;}
+.mobile-drawer {display:none;padding:12px 0 18px;border-top:1px solid var(--border-soft);flex-direction:column;gap:6px;}
+.mobile-drawer.open {display:flex;}
+.mobile-drawer a {padding:10px 12px;border-radius:12px;color:var(--text-muted);font-weight:600;font-size:0.94rem;}
+.mobile-drawer a:hover {background:rgba(34,211,238,0.08);color:var(--accent);}
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:0.93rem;transition:transform 0.2s ease,box-shadow 0.2s ease,border-color 0.2s ease,background 0.2s ease;cursor:pointer;border:none;white-space:nowrap;}
+.btn-sm {padding:8px 16px;font-size:0.85rem;}
+.btn-primary {background:linear-gradient(135deg,#67e8f9 0%,var(--accent) 45%,var(--accent-strong) 100%);color:#04101e;box-shadow:0 8px 26px rgba(6,182,212,0.32);}
+.btn-primary:hover {transform:translateY(-2px);box-shadow:0 12px 34px rgba(34,211,238,0.45);}
+.btn-outline {background:rgba(255,255,255,0.04);color:var(--text-main);border:1px solid var(--border);}
+.btn-outline:hover {border-color:var(--accent);background:rgba(34,211,238,0.10);transform:translateY(-1px);}
+.badge {display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(34,211,238,0.10);border:1px solid rgba(34,211,238,0.28);color:var(--accent);font-size:0.8rem;font-weight:700;letter-spacing:0.01em;margin-bottom:18px;}
+.badge-new {background:var(--lime-soft);border-color:rgba(198,255,0,0.35);color:var(--lime);}
+.badge-pro {background:var(--orange-soft);border-color:rgba(255,122,0,0.38);color:#ff9c42;}
+.badge-soon {background:rgba(251,191,36,0.12);border-color:rgba(251,191,36,0.35);color:var(--amber);}
+.badge-savings {background:rgba(52,211,153,0.14);border-color:rgba(52,211,153,0.4);color:var(--emerald);}
+.dot-pulse {width:8px;height:8px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 0 rgba(52,211,153,0.7);animation:dotPulse 1.8s infinite;flex-shrink:0;}
+@keyframes dotPulse {0% {box-shadow:0 0 0 0 rgba(52,211,153,0.7);}70% {box-shadow:0 0 0 8px rgba(52,211,153,0);}100% {box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+.hero {padding:58px 0 42px;display:grid;grid-template-columns:1.15fr 0.85fr;gap:48px;align-items:center;}
+.hero-emblem-wrap {display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+.hero-emblem-ring {width:78px;height:78px;padding:4px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--orange));box-shadow:0 0 32px rgba(34,211,238,0.35),0 0 18px rgba(255,122,0,0.2);flex-shrink:0;}
+.hero-emblem-ring img {width:100%;height:100%;border-radius:50%;object-fit:cover;background:#060b14;display:block;}
+.hero h1 {font-family:var(--font-display);font-size:clamp(2.15rem,4.7vw,3.65rem);line-height:1.07;letter-spacing:-0.03em;margin-bottom:18px;}
+.hero h1 .highlight {background:linear-gradient(90deg,#67e8f9 0%,#22d3ee 48%,#c6ff00 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p {font-size:1.06rem;color:var(--text-muted);max-width:580px;margin-bottom:26px;}
+.hero-actions {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px;}
+.hero-meta {display:flex;flex-wrap:wrap;gap:20px 26px;color:var(--text-muted);font-size:0.88rem;}
+.hero-meta div {display:flex;align-items:center;gap:7px;}
+.hero-meta strong {color:var(--text-main);}
+.phone-wrap {display:flex;justify-content:center;position:relative;}
+.phone-glow {position:absolute;width:340px;height:340px;background:radial-gradient(circle,rgba(34,211,238,0.28),rgba(255,122,0,0.08) 55%,transparent 72%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.phone {position:relative;width:318px;background:linear-gradient(180deg,#0f1b33 0%,#070e1c 100%);border:6px solid #1e293b;border-radius:38px;padding:18px 16px 20px;box-shadow:0 28px 70px rgba(0,0,0,0.68),0 0 0 1px rgba(34,211,238,0.26),inset 0 1px 0 rgba(255,255,255,0.06);}
+.phone-notch {width:84px;height:5px;background:rgba(148,163,184,0.25);border-radius:999px;margin:0 auto 14px;}
+.phone-top {display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:14px;}
+.metric-card {background:rgba(15,27,51,0.85);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:11px;}
+.metric-card h4 {font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--accent);margin-bottom:6px;}
+.metric-big {font-family:var(--font-mono);font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;line-height:1.15;}
+.bar-row {margin-top:10px;}
+.bar-label {display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;}
+.bar {height:7px;background:rgba(148,163,184,0.16);border-radius:999px;overflow:hidden;}
+.bar > span {display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent-strong),var(--accent));}
+.bar > span.warn {background:linear-gradient(90deg,#f59e0b,var(--orange));}
+.phone-footer-row {display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;padding:6px 4px 0;}
+.kpi-strip {display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0 26px;}
+.kpi-card {background:var(--bg-card);backdrop-filter:blur(12px);border:1px solid var(--border-soft);border-radius:18px;padding:15px 14px;text-align:center;transition:transform 0.2s ease,border-color 0.2s ease;}
+.kpi-card:hover {transform:translateY(-2px);border-color:rgba(34,211,238,0.42);}
+.kpi-val {font-family:var(--font-display);font-size:1.08rem;font-weight:700;color:var(--accent);margin-bottom:3px;}
+.kpi-label {font-size:0.75rem;color:var(--text-muted);line-height:1.3;}
+section {padding:62px 0;}
+.section-head {text-align:center;max-width:720px;margin:0 auto 42px;}
+.section-head h2 {font-family:var(--font-display);font-size:clamp(1.75rem,3.4vw,2.55rem);letter-spacing:-0.025em;margin-bottom:12px;line-height:1.15;}
+.section-head p {color:var(--text-muted);font-size:1.02rem;}
+.grid-3 {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.grid-2 {display:grid;grid-template-columns:repeat(2,1fr);gap:22px;}
+.pricing-grid {max-width:840px;margin:0 auto;}
+.card {background:linear-gradient(180deg,rgba(16,28,52,0.88),rgba(9,17,32,0.90));backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;transition:transform 0.22s ease,border-color 0.22s ease,box-shadow 0.22s ease;position:relative;overflow:hidden;}
+.card::before {content:'';position:absolute;inset:0;background:radial-gradient(circle at 0% 0%,rgba(34,211,238,0.08),transparent 55%);opacity:0;transition:opacity 0.25s ease;pointer-events:none;}
+.card:hover {transform:translateY(-4px);border-color:rgba(34,211,238,0.48);box-shadow:0 18px 42px rgba(0,0,0,0.35);}
+.card:hover::before {opacity:1;}
+.card-top-row {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+.icon-box {width:46px;height:46px;border-radius:14px;background:rgba(34,211,238,0.11);border:1px solid rgba(34,211,238,0.25);display:flex;align-items:center;justify-content:center;font-size:1.32rem;flex-shrink:0;}
+.icon-box.orange {background:rgba(255,122,0,0.12);border-color:rgba(255,122,0,0.3);}
+.icon-box.lime {background:rgba(198,255,0,0.12);border-color:rgba(198,255,0,0.32);}
+.icon-box.emerald {background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.32);}
+.tag-mini {font-size:0.68rem;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.22);color:var(--text-muted);background:rgba(15,23,42,0.65);}
+.tag-mini.new {color:var(--lime);border-color:rgba(198,255,0,0.38);background:rgba(198,255,0,0.10);}
+.tag-mini.pro {color:#ff9c42;border-color:rgba(255,122,0,0.38);background:rgba(255,122,0,0.10);}
+.tag-mini.free {color:var(--emerald);border-color:rgba(52,211,153,0.35);background:rgba(52,211,153,0.10);}
+.card h3 {font-family:var(--font-display);font-size:1.12rem;margin-bottom:8px;letter-spacing:-0.01em;}
+.card p {color:var(--text-muted);font-size:0.92rem;}
+.countdown-showcase {background:linear-gradient(135deg,rgba(11,22,42,0.95) 0%,rgba(7,17,30,0.95) 100%);border:1px solid rgba(198,255,0,0.28);border-radius:var(--radius-xl);padding:36px;display:grid;grid-template-columns:1.18fr 0.82fr;gap:36px;align-items:center;margin-bottom:24px;box-shadow:0 24px 60px rgba(0,0,0,0.35),0 0 40px rgba(198,255,0,0.05);}
+.countdown-showcase h3 {font-family:var(--font-display);font-size:clamp(1.45rem,2.5vw,1.95rem);margin-bottom:12px;line-height:1.18;}
+.check-list {list-style:none;display:grid;gap:9px;margin:18px 0 20px;}
+.check-list li {display:flex;align-items:flex-start;gap:10px;font-size:0.91rem;color:#cbd5e1;}
+.check-list li span.ck {color:var(--lime);font-weight:800;flex-shrink:0;margin-top:1px;}
+.sim-phone-shell {width:268px;height:416px;margin:0 auto;border-radius:34px;border:6px solid #1e293b;background:#081220;position:relative;overflow:hidden;box-shadow:0 24px 55px rgba(0,0,0,0.65),0 0 0 1px rgba(198,255,0,0.25);display:flex;flex-direction:column;}
+.sim-map-bg {position:absolute;inset:0;background:radial-gradient(circle at 60% 42%,rgba(34,211,238,0.16),transparent 55%),linear-gradient(180deg,#0b192c 0%,#091322 100%);transition:all 0.3s ease;}
+.sim-route-svg {position:absolute;inset:0;width:100%;height:100%;opacity:0.9;}
+.sim-hud-top {position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px 14px 0;font-size:0.69rem;font-family:var(--font-mono);color:#cbd5e1;}
+.sim-pill {padding:4px 8px;border-radius:999px;background:rgba(5,10,20,0.72);border:1px solid rgba(34,211,238,0.28);backdrop-filter:blur(8px);}
+.sim-pill.auto-paused {color:var(--amber);border-color:rgba(251,191,36,0.5);}
+.sim-pill.recording {color:var(--emerald);border-color:rgba(52,211,153,0.5);}
+.sim-stats-float {position:relative;z-index:3;margin:auto 12px 10px;padding:10px 12px;border-radius:16px;background:rgba(5,10,20,0.76);border:1px solid rgba(148,163,184,0.22);backdrop-filter:blur(10px);display:flex;justify-content:space-between;text-align:center;font-family:var(--font-mono);transition:transform 0.28s ease;}
+.sim-stats-float.nav-hidden {transform:translateY(44px);}
+.sim-stat-val {font-size:1rem;font-weight:800;color:#f8fafc;}
+.sim-stat-lbl {font-size:0.58rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;}
+.sim-bottom-nav {position:relative;z-index:4;height:46px;background:rgba(9,17,31,0.96);border-top:1px solid rgba(148,163,184,0.2);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:0.56rem;color:var(--text-muted);transition:transform 0.28s ease,opacity 0.28s ease;}
+.sim-bottom-nav .nav-active {color:var(--accent);font-weight:700;}
+.sim-bottom-nav.hidden {transform:translateY(100%);opacity:0;pointer-events:none;}
+.sim-countdown-overlay {position:absolute;inset:0;z-index:10;background:rgba(4,9,18,0.78);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;opacity:0;pointer-events:none;transition:opacity 0.24s ease;}
+.sim-countdown-overlay.visible {opacity:1;pointer-events:auto;}
+.ring-wrap {position:relative;width:128px;height:128px;display:grid;place-items:center;}
+.ring-wrap svg {position:absolute;inset:0;transform:rotate(-90deg);}
+.ring-num {font-family:var(--font-display);font-size:3.1rem;font-weight:700;color:var(--lime);text-shadow:0 0 24px rgba(198,255,0,0.45);transition:transform 0.22s ease;}
+.ring-num.go {font-size:1.8rem;color:var(--emerald);}
+.sim-controls {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:14px;}
+.sim-btn {border:1px solid var(--border);background:rgba(15,27,51,0.85);color:var(--text-main);border-radius:999px;padding:6px 12px;font-size:0.74rem;font-weight:700;cursor:pointer;transition:all 0.18s ease;}
+.sim-btn:hover {border-color:var(--accent);background:rgba(34,211,238,0.14);}
+.sim-btn.primary {background:var(--lime);color:#071018;border-color:var(--lime);}
+.sim-btn.warn {border-color:rgba(251,191,36,0.45);color:var(--amber);}
+.bento-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.theme-preview-box {margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--theme-preview-bg);border:1px solid rgba(255,255,255,0.12);transition:background 0.25s ease,border-color 0.25s ease;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.theme-preview-label {font-family:var(--font-mono);font-size:0.76rem;font-weight:700;color:var(--theme-preview-accent);}
+.swatch-row {display:flex;gap:8px;align-items:center;}
+.swatch-btn {width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);cursor:pointer;transition:transform 0.18s ease,box-shadow 0.18s ease;}
+.swatch-btn:hover,.swatch-btn.active {transform:scale(1.18);border-color:#ffffff;box-shadow:0 0 10px currentColor;}
+.active-duo-grid {display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px;}
+.active-feature-card {border-color:rgba(52,211,153,0.32);display:flex;flex-direction:column;gap:14px;}
+.radar-legend {position:absolute;bottom:8px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;font-size:0.68rem;font-weight:700;color:#cbd5e1;pointer-events:none;}
+.radar-legend span {display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(5,10,20,0.78);border:1px solid rgba(148,163,184,0.2);backdrop-filter:blur(6px);}
+.radar-legend .lg-dot {width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block;}
+.radar-legend .lg-dot.amber {background:var(--orange);}
+.ap-metrics-strip {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;min-height:104px;align-content:center;}
+.ap-metric-tile {background:rgba(5,10,20,0.68);border:1px solid rgba(34,211,238,0.18);border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+.ap-metric-val {font-family:var(--font-mono);font-size:0.96rem;font-weight:800;color:var(--emerald);line-height:1.2;}
+.ap-metric-lbl {font-size:0.7rem;color:var(--text-muted);line-height:1.25;}
+.world-radar {width:100%;height:104px;border-radius:14px;background:radial-gradient(circle at 50% 50%,rgba(52,211,153,0.14),transparent 62%),repeating-radial-gradient(circle at 50% 50%,rgba(34,211,238,0.12) 0 1px,transparent 1px 22px),#060d18;border:1px solid rgba(34,211,238,0.2);position:relative;overflow:hidden;}
+.radar-pin {position:absolute;width:10px;height:10px;border-radius:50%;background:var(--emerald);box-shadow:0 0 12px var(--emerald);animation:dotPulse 2s infinite;}
+.radar-pin.past {width:7px;height:7px;background:var(--orange);box-shadow:0 0 8px rgba(255,122,0,0.7);animation:none;opacity:0.8;}
+.roadmap-single {max-width:680px;margin:0 auto;}
+.gallery-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.shot-card {background:linear-gradient(180deg,rgba(16,28,52,0.9),rgba(9,17,32,0.92));border:1px solid var(--border);border-radius:22px;padding:14px;cursor:zoom-in;transition:transform 0.24s ease,border-color 0.24s ease,box-shadow 0.24s ease;display:flex;flex-direction:column;gap:12px;}
+.shot-card:hover {transform:translateY(-5px);border-color:rgba(34,211,238,0.55);box-shadow:0 20px 44px rgba(0,0,0,0.45);}
+.shot-frame {background:#060d18;border-radius:16px;border:1px solid rgba(148,163,184,0.14);padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:290px;max-height:360px;}
+.shot-frame img {max-height:344px;width:auto;max-width:100%;height:auto;border-radius:10px;display:block;object-fit:contain;}
+.shot-meta h4 {font-family:var(--font-display);font-size:1rem;margin-bottom:2px;}
+.shot-meta p {font-size:0.84rem;color:var(--text-muted);}
+.msg-section {display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:linear-gradient(135deg,rgba(13,26,51,0.94) 0%,rgba(7,20,36,0.94) 100%);border:1px solid rgba(34,211,238,0.24);border-radius:var(--radius-xl);padding:40px;}
+.chip-row {display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;}
+.user-chip {display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;background:rgba(34,211,238,0.10);border:1px solid rgba(34,211,238,0.22);font-size:0.74rem;white-space:nowrap;}
+.avatar {width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#06b6d4,#0284c7);color:#06101e;font-weight:800;font-size:0.7rem;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.avatar.lg {width:36px;height:36px;font-size:0.85rem;}
+.chat-list {display:flex;flex-direction:column;gap:10px;}
+.chat-item {display:flex;align-items:center;gap:12px;background:rgba(15,27,51,0.9);border:1px solid var(--border);border-radius:16px;padding:10px 12px;}
+.chat-meta {flex:1;min-width:0;}
+.chat-head {display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:700;margin-bottom:2px;}
+.chat-time {font-size:0.68rem;font-weight:500;color:var(--text-muted);}
+.chat-snippet {font-size:0.76rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.unread-dot {width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);flex-shrink:0;}
+.split-banner {background:linear-gradient(135deg,#0c1931 0%,#072234 100%);border:1px solid rgba(34,211,238,0.28);border-radius:var(--radius-xl);padding:40px;display:grid;grid-template-columns:1.22fr 0.78fr;gap:32px;align-items:center;}
+.flow-steps {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:0.82rem;font-weight:700;color:var(--accent);}
+.flow-step {padding:6px 12px;border-radius:10px;background:rgba(5,10,20,0.55);border:1px solid rgba(34,211,238,0.24);}
+.watch-mock {width:228px;height:228px;border-radius:50%;margin:0 auto;background:radial-gradient(circle,#0e1e38 52%,#050a14 100%);border:9px solid #1e293b;box-shadow:0 0 0 2px rgba(34,211,238,0.48),0 0 42px rgba(34,211,238,0.16),0 22px 52px rgba(0,0,0,0.65);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;position:relative;}
+.watch-mock::after {content:'';position:absolute;inset:6px;border-radius:50%;border:2px dashed rgba(34,211,238,0.25);animation:spinSlow 24s linear infinite;pointer-events:none;}
+@keyframes spinSlow {to {transform:rotate(360deg);}}
+.watch-mock .speed {font-family:var(--font-mono);font-size:2.45rem;font-weight:800;color:var(--accent);line-height:1;text-shadow:0 0 22px rgba(34,211,238,0.4);}
+.heart-beat {display:inline-block;animation:beat 0.9s ease-in-out infinite;}
+@keyframes beat {0%,100% {transform:scale(1);}50% {transform:scale(1.22);}}
+.pill-list {display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;}
+.pill {padding:6px 13px;border-radius:999px;background:rgba(34,211,238,0.09);border:1px solid var(--border);font-size:0.83rem;color:var(--text-main);}
+.roadmap-card {background:linear-gradient(180deg,rgba(16,26,46,0.78),rgba(9,15,28,0.84));border:1px dashed rgba(251,191,36,0.34);border-radius:var(--radius-lg);padding:24px;position:relative;}
+.community-card {display:grid;grid-template-columns:1.15fr 0.85fr;gap:36px;align-items:center;background:linear-gradient(135deg,rgba(16,26,48,0.94),rgba(20,14,34,0.9));border:1px solid rgba(255,122,0,0.25);border-radius:var(--radius-xl);padding:36px;}
+.video-wrap {max-width:310px;margin:0 auto;border-radius:24px;padding:6px;background:linear-gradient(135deg,rgba(34,211,238,0.45),rgba(255,122,0,0.45));box-shadow:0 22px 54px rgba(0,0,0,0.55);}
+.video-wrap video {width:100%;height:auto;display:block;border-radius:19px;background:#050a14;}
+.compare-wrap {max-width:840px;margin:0 auto 38px;}
+.free-note {display:flex;align-items:flex-start;gap:12px;background:rgba(52,211,153,0.10);border:1px solid rgba(52,211,153,0.3);border-radius:16px;padding:15px 18px;font-size:0.92rem;color:#d1fae5;margin-bottom:18px;}
+.compare-card {background:linear-gradient(180deg,rgba(16,28,52,0.92),rgba(10,18,34,0.94));border:1px solid var(--border);border-radius:22px;overflow-x:auto;}
+.compare-table {width:100%;border-collapse:collapse;text-align:left;}
+.compare-table th,.compare-table td {padding:14px 20px;border-bottom:1px solid rgba(148,163,184,0.12);font-size:0.93rem;}
+.compare-table thead th {font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);background:rgba(5,10,20,0.5);}
+.compare-table thead th.pro-col {color:var(--accent);}
+.compare-table tbody tr:last-child td {border-bottom:none;}
+.compare-table td.free-val {color:var(--text-muted);}
+.compare-table td.pro-val {color:var(--accent);font-weight:700;}
+.pricing-card {text-align:center;display:flex;flex-direction:column;justify-content:space-between;padding:32px 26px;}
+.pricing-card.featured {border-color:var(--accent);box-shadow:0 0 40px rgba(34,211,238,0.16);}
+.price-row {display:flex;align-items:baseline;justify-content:center;gap:12px;margin:14px 0 8px;}
+.price-old {font-size:1.35rem;font-weight:700;color:var(--text-muted);text-decoration:line-through;text-decoration-color:rgba(248,113,113,0.85);text-decoration-thickness:2px;}
+.price {font-family:var(--font-display);font-size:2.75rem;font-weight:700;color:var(--accent);line-height:1;}
+.price-note {font-size:0.89rem;color:var(--text-muted);margin-bottom:14px;}
+.savings-pill {display:inline-block;margin-bottom:16px;padding:5px 12px;border-radius:999px;background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.4);color:var(--emerald);font-size:0.82rem;font-weight:700;}
+.lang-strip {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:46px;}
+.lang-chip {padding:8px 14px;border-radius:999px;background:rgba(13,23,42,0.82);border:1px solid var(--border-soft);font-size:0.84rem;color:#cbd5e1;font-weight:600;}
+footer {border-top:1px solid var(--border-soft);padding:34px 0 42px;margin-top:34px;color:var(--text-muted);font-size:0.89rem;}
+.footer-inner {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;}
+.footer-brand {display:flex;align-items:center;gap:10px;}
+.footer-brand img {width:32px;height:32px;border-radius:9px;object-fit:cover;border:1px solid rgba(34,211,238,0.3);}
+.lightbox {position:fixed;inset:0;z-index:999;background:rgba(3,7,14,0.92);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px;gap:14px;}
+.lightbox.open {display:flex;}
+.lightbox img {max-height:82vh;max-width:min(92vw,960px);width:auto;height:auto;border-radius:16px;border:1px solid rgba(34,211,238,0.3);box-shadow:0 28px 80px rgba(0,0,0,0.8);object-fit:contain;}
+.lightbox-caption {color:#e2e8f0;font-size:0.95rem;font-weight:600;text-align:center;}
+.lightbox-close,.lightbox-prev,.lightbox-next {position:fixed;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#f8fafc;width:44px;height:44px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:grid;place-items:center;transition:all 0.2s ease;}
+.lightbox-close:hover,.lightbox-prev:hover,.lightbox-next:hover {border-color:var(--accent);color:var(--accent);}
+.lightbox-close {top:20px;right:20px;}
+.lightbox-prev {left:20px;top:50%;transform:translateY(-50%);}
+.lightbox-next {right:20px;top:50%;transform:translateY(-50%);}
+.reveal {opacity:0;transform:translateY(18px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.reveal.visible {opacity:1;transform:translateY(0);}
+@media (prefers-reduced-motion:reduce) {.reveal {opacity:1;transform:none;transition:none;}.dot-pulse,.watch-mock::after,.heart-beat {animation:none;}}
+@media (max-width:1024px) {.kpi-strip {grid-template-columns:repeat(3,1fr);}.gallery-grid,.bento-grid,.grid-3 {grid-template-columns:repeat(2,1fr);}.nav-links {gap:14px;font-size:0.85rem;}}
+@media (max-width:860px) {.nav-links {display:none;}.mobile-toggle {display:inline-flex;}.hero,.countdown-showcase,.msg-section,.split-banner,.community-card,.grid-2,.active-duo-grid {grid-template-columns:1fr;}.hero {padding-top:34px;gap:36px;}.countdown-showcase,.msg-section,.split-banner,.community-card {padding:26px 20px;}}
+@media (max-width:600px) {.kpi-strip {grid-template-columns:repeat(2,1fr);}.gallery-grid,.bento-grid,.grid-3,.ap-metrics-strip {grid-template-columns:1fr;}.compare-table th,.compare-table td {padding:11px 12px;font-size:0.83rem;}.lightbox-prev,.lightbox-next {top:auto;bottom:20px;transform:none;}.lightbox-prev {left:26%;}.lightbox-next {right:26%;}}
+</style>
 </head>
 <body>
-  <div class="bg-mesh" aria-hidden="true"></div>
-  <div class="bg-grid" aria-hidden="true"></div>
-
-  <!-- Header -->
-  <header>
-    <div class="container">
-      <div class="nav">
-        <a href="#" class="brand">
-          <img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" />
-          <div>Pedal<span>Tra</span></div>
-        </a>
-
-        <nav class="nav-links" aria-label="Ana menü">
-          <a href="#ozellikler" data-i18n="navFeatures">Özellikler</a>
-          <a href="#yeni-ozellikler" data-i18n="navNew">Yenilikler</a>
-          <a href="#gorseller" data-i18n="navGallery">Görseller</a>
-          <a href="#mesajlasma" data-i18n="navMessages">Mesajlaşma</a>
-          <a href="#wear-os" data-i18n="navWear">Wear OS</a>
-          <a href="#topluluk" data-i18n="navCommunity">Topluluk</a>
-          <a href="#pro" data-i18n="navPro">PedalTra Pro</a>
-        </nav>
-
-        <div class="nav-actions">
-          <div class="lang-switch" role="group" aria-label="Language switcher">
-            <button type="button" class="lang-btn active" data-lang="tr">TR</button>
-            <button type="button" class="lang-btn" data-lang="en">EN</button>
-          </div>
-          <a href="#pro" class="btn btn-primary btn-sm" data-i18n="navCta">Keşfet</a>
-          <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menü">☰</button>
-        </div>
-      </div>
-
-      <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobil menü">
-        <a href="#ozellikler" data-i18n="navFeatures">Özellikler</a>
-        <a href="#yeni-ozellikler" data-i18n="navNew">Yenilikler</a>
-        <a href="#gorseller" data-i18n="navGallery">Görseller</a>
-        <a href="#mesajlasma" data-i18n="navMessages">Mesajlaşma</a>
-        <a href="#wear-os" data-i18n="navWear">Wear OS</a>
-        <a href="#yol-haritasi" data-i18n="navRoadmap">Yol Haritası</a>
-        <a href="#topluluk" data-i18n="navCommunity">Topluluk</a>
-        <a href="#pro" data-i18n="navPro">PedalTra Pro</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div>
-        <div class="hero-emblem-wrap">
-          <div class="hero-emblem-ring">
-            <img src="assets/pedaltra-emblem.gif" alt="PedalTra animated emblem" />
-          </div>
-          <div class="badge" style="margin-bottom:0;">
-            <span class="dot-pulse"></span>
-            <span data-i18n="heroBadge">MGKSoft • Android &amp; Wear OS</span>
-          </div>
-        </div>
-
-        <h1 data-i18n-html="heroTitle">Her Pedalda <span class="highlight">Yapay Zeka, Sensör</span> ve Saat Ekosistemi</h1>
-        <p data-i18n="heroDesc">
-          PedalTra; canlı GPS sürüş kaydı, 3-2-1 tam ekran modu, 3D arazi uçuş animasyonu, sanal garaj parça aşınma takibi, BLE nabız/kadans sensör desteği, Gemini destekli AI Koç, peloton telsizi ve Wear OS akıllı saat deneyimini tek çatı altında birleştirir.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#yeni-ozellikler" class="btn btn-primary" data-i18n="heroCtaNew">Yeni Özellikleri Gör</a>
-          <a href="#ozellikler" class="btn btn-outline" data-i18n="heroCta1">Özellikleri İncele</a>
-          <a href="#wear-os" class="btn btn-outline" data-i18n="heroCta2">Wear OS Modu</a>
-        </div>
-
-        <div class="hero-meta">
-          <div>🗺️ <strong data-i18n="metaMapBold">OpenStreetMap</strong> <span data-i18n="metaMap">Ücretsiz Harita</span></div>
-          <div>🌍 <strong data-i18n="metaLangBold">9 Dil</strong> <span data-i18n="metaLang">Tam Destek</span></div>
-          <div>⌚ <strong data-i18n="metaBleBold">BLE &amp; Wear OS</strong> <span data-i18n="metaBle">Canlı Veri</span></div>
-          <div>🎬 <strong data-i18n="meta3dBold">3D Flyover</strong> <span data-i18n="meta3d">MP4 Video</span></div>
-        </div>
-      </div>
-
-      <div class="phone-wrap">
-        <div class="phone-glow"></div>
-        <div class="phone" aria-label="PedalTra Sanal Garaj Önizlemesi">
-          <div class="phone-notch"></div>
-          <div class="phone-top">
-            <span data-i18n="phoneHeader">PedalTra • Garaj</span>
-            <span style="color:var(--accent); font-family:var(--font-mono); font-weight:700;">95.3 km</span>
-          </div>
-          <div class="metric-card">
-            <h4 data-i18n="phoneRideTitle">Aktif Sürüş Özeti</h4>
-            <div class="metric-big">10.3 km</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;" data-i18n="phoneAiNote">AI Koç: Harika tempo, bakım durumunuz güncel.</div>
-          </div>
-          <div class="metric-card">
-            <h4 data-i18n="phoneWearTitle">Ekipman Aşınma Takibi</h4>
-            <div class="bar-row">
-              <div class="bar-label"><span data-i18n="partChain">Zincir</span><span>1.420 / 2.200 km</span></div>
-              <div class="bar"><span style="width:65%;"></span></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label"><span data-i18n="partTire">Dış Lastik</span><span>2.180 / 3.200 km</span></div>
-              <div class="bar"><span style="width:68%;"></span></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label"><span data-i18n="partBrake">Fren Balatası</span><span>2.940 / 3.500 km</span></div>
-              <div class="bar"><span class="warn" style="width:84%;"></span></div>
-            </div>
-          </div>
-          <div class="phone-footer-row">
-            <span style="color:var(--emerald); font-weight:600;" data-i18n="phoneBle">📡 BLE Sensör Bağlı</span>
-            <span style="color:var(--accent); font-weight:700;" data-i18n="phoneAnalyze">✦ Analiz Et</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- KPI Strip -->
-    <div class="kpi-strip reveal">
-      <div class="kpi-card">
-        <div class="kpi-val" data-i18n="kpi1V">9 Dil</div>
-        <div class="kpi-label" data-i18n="kpi1L">TR, EN, DE, FR, ES, IT, NL, PL, JA</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">Wear OS</div>
-        <div class="kpi-label" data-i18n="kpi2L">6 Haneli Kolay Eşleştirme</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">BLE</div>
-        <div class="kpi-label" data-i18n="kpi3L">Canlı Nabız &amp; Kadans</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">Offline</div>
-        <div class="kpi-label" data-i18n="kpi4L">Kuyruk &amp; Otomatik Sync</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val" data-i18n="kpi5V">4 Tema</div>
-        <div class="kpi-label" data-i18n="kpi5L">Tarmac, Alpine, Gravel, Night</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">3D + MP4</div>
-        <div class="kpi-label" data-i18n="kpi6L">Arazi Uçuş Animasyonu</div>
-      </div>
-    </div>
-
-    <!-- Core Ecosystem Features -->
-    <section id="ozellikler">
-      <div class="section-head reveal">
-        <div class="badge" data-i18n="featBadge">Bisiklet Ekosistemi</div>
-        <h2 data-i18n="featTitle">Tek Uygulamada Tüm Bisiklet Ekosistemi</h2>
-        <p data-i18n="featDesc">Akış, Garaj, Kaydet, AI Koç, Hedefler, Sürüşlerim, Peloton ve Mesajlar deneyimi tek bakışta elinizin altında.</p>
-      </div>
-
-      <div class="grid-3">
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">📍</div>
-            <span class="tag-mini free">FREE</span>
-          </div>
-          <h3 data-i18n="f1T">Canlı GPS Sürüş Kaydı</h3>
-          <p data-i18n="f1D">Ekran kilitliyken kesintisiz arka plan konum takibi, OpenStreetMap tabanlı rota çizimi, anlık hız, mesafe ve tırmanış analizi.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">🛠️</div>
-            <span class="tag-mini free">FREE</span>
-          </div>
-          <h3 data-i18n="f2T">Sanal Garaj &amp; Bakım</h3>
-          <p data-i18n="f2D">Zincir, lastik ve fren balatası gibi parçaların kilometre bazlı aşınma takibi, sıfırlama ve bakım zamanı uyarıları.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">📡</div>
-            <span class="tag-mini">FREE / PRO</span>
-          </div>
-          <h3 data-i18n="f3T">BLE Sensör Desteği</h3>
-          <p data-i18n="f3D">Ücretsiz planda 1 adet, Pro planda sınırsız BLE sensör ekleyip düzenleyerek canlı nabız ve kadans verilerinizi anlık kaydedin.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">✨</div>
-            <span class="tag-mini">GEMINI AI</span>
-          </div>
-          <h3 data-i18n="f4T">AI Koç (Gemini Destekli)</h3>
-          <p data-i18n="f4D">Sürüş geçmişinize göre akıllı koçluk, rota önerisi, ekipman analizi ve bisiklet fotoğrafı doğrulama özellikleri.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">💬</div>
-            <span class="tag-mini free">FREE</span>
-          </div>
-          <h3 data-i18n="f5T">Topluluk, Fistbump &amp; Mesajlar</h3>
-          <p data-i18n="f5D">Rotalarınızı topluluk akışında paylaşın, fistbump ile destek verin ve karşılıklı takipleştiğiniz bisikletçilerle mesajlaşın.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">📱</div>
-            <span class="tag-mini free">FREE</span>
-          </div>
-          <h3 data-i18n="f6T">Paylaşım Stüdyosu</h3>
-          <p data-i18n="f6D">Sürüş sonrasında 9:16 Hikaye formatında ve şeffaf etiket PNG çıktılarıyla performansınızı sosyal medyada paylaşın.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">📶</div>
-            <span class="tag-mini free">OFFLINE</span>
-          </div>
-          <h3 data-i18n="f7T">Çevrimdışı (Offline) Sürüş Modu</h3>
-          <p data-i18n="f7D">İnternetin çekmediği dağlık veya kırsal rotalarda GPS, hız ve nabız verileri cihazda saklanır; bağlantı geldiğinde çift kayıt olmadan otomatik eşitlenir.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box emerald">📂</div>
-            <span class="tag-mini new" data-i18n="tagAdded">EKLENDİ</span>
-          </div>
-          <h3 data-i18n="f8T">GPX / FIT İçe &amp; Dışa Aktarma</h3>
-          <p data-i18n="f8D">Farklı cihaz veya platformlardaki .GPX ve .FIT dosyalarını tek dokunuşla içeri aktarın; kendi rotalarınızı kayıpsız dışa aktarın.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box orange">📻</div>
-            <span class="tag-mini pro">PRO</span>
-          </div>
-          <h3 data-i18n="f9T">Peloton Lobisi &amp; Canlı Telsiz</h3>
-          <p data-i18n="f9D">Planlanan mavi rota, canlı turuncu iz ve altın lider piniyle grup sürüşlerini yönetin; peloton kopma alarmı ve grup içi canlı telsiz odalarıyla iletişimde kalın.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- NEW & ADVANCED FEATURES -->
-    <section id="yeni-ozellikler">
-      <div class="section-head reveal">
-        <div class="badge badge-new" data-i18n="newBadge">✨ Yeni Eklenen &amp; İleri Özellikler</div>
-        <h2 data-i18n="newTitle">Sitede Olmayan, PedalTra'da Hazır Güçlü Yetenekler</h2>
-        <p data-i18n="newDesc">Son sürümlerle tamamlanan odak odaklı tam ekran sürüş akışı, 3D rota uçuş videosu, Gece Kokpiti, akıllı GPS kurtarma ve Pro saha araçları.</p>
-      </div>
-
-      <!-- Featured Interactive 3-2-1 Countdown & Auto Fullscreen -->
-      <div class="countdown-showcase reveal">
-        <div>
-          <div class="badge badge-new" style="margin-bottom:14px;" data-i18n="cdBadge">⏱️ YENİ • Test Edildi &amp; Hazır</div>
-          <h3 data-i18n="cdTitle">3 → 2 → 1 → Başla! Geri Sayım &amp; Otomatik Tam Ekran Sürüş Modu</h3>
-          <p style="color:var(--text-muted); font-size:0.95rem;" data-i18n="cdDesc">
-            Başlat’a dokunduğunuz anda koyu cam (glassmorphism) tasarımlı, dairesel ilerleme halkalı 3 → 2 → 1 → Başla! geri sayımı açılır. Alt menü barı akıcı biçimde aşağı kayıp gizlenir ve harita ekranın en altına kadar boşluksuz uzanır.
-          </p>
-
-          <ul class="check-list">
-            <li><span class="ck">✓</span><span data-i18n="cdL1">Arka planda GPS ön-ısınma ve geri sayım sırasında "İptal" ile sıfır kayıtla başlangıca dönüş</span></li>
-            <li><span class="ck">✓</span><span data-i18n="cdL2">Manuel duraklatma veya sürüş bitiminde alt menü barı akıcı biçimde geri gelir</span></li>
-            <li><span class="ck">✓</span><span data-i18n="cdL3">Otomatik duraklatmada ekran zıplamaz; alt bar gizli kalmaya devam eder</span></li>
-            <li><span class="ck">✓</span><span data-i18n="cdL4">Manuel devamda geri sayım olmadan doğrudan tam ekran kayda dönülür</span></li>
-            <li><span class="ck">✓</span><span data-i18n="cdL5">9 dil desteği, ekran açık tutma (Wake Lock) ve çift tıklama korumalı butonlar</span></li>
-          </ul>
-
-          <div class="sim-controls" style="justify-content:flex-start;">
-            <button type="button" class="sim-btn primary" id="simStartBtn" data-i18n="simStart">▶ Başlat (3-2-1)</button>
-            <button type="button" class="sim-btn" id="simPauseBtn" data-i18n="simPause">⏸ Manuel Duraklat</button>
-            <button type="button" class="sim-btn warn" id="simAutoPauseBtn" data-i18n="simAutoPause">🟡 Oto-Duraklat</button>
-            <button type="button" class="sim-btn" id="simResumeBtn" data-i18n="simResume">↻ Devam Et</button>
-            <button type="button" class="sim-btn" id="simStopBtn" data-i18n="simStop">■ Bitir</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="sim-phone-shell" aria-label="3-2-1 Tam Ekran Simülatörü">
-            <div class="sim-map-bg"></div>
-            <svg class="sim-route-svg" viewBox="0 0 260 410" fill="none">
-              <path d="M22 330 C60 280, 95 250, 118 210 C145 162, 165 130, 212 88" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity="0.28"/>
-              <path d="M22 330 C60 280, 95 250, 118 210 C134 182, 146 164, 158 148" stroke="#c6ff00" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="158" cy="148" r="7" fill="#c6ff00"/>
-              <circle cx="158" cy="148" r="14" stroke="#c6ff00" stroke-width="2" opacity="0.4"/>
-            </svg>
-
-            <div class="sim-hud-top">
-              <span class="sim-pill" id="simStateBadge">HAZIR</span>
-              <span class="sim-pill">GPS ±3m</span>
-            </div>
-
-            <div class="sim-stats-float" id="simStats">
-              <div>
-                <div class="sim-stat-val" id="simSpeed">0.0</div>
-                <div class="sim-stat-lbl">km/s</div>
-              </div>
-              <div>
-                <div class="sim-stat-val" id="simTime">00:00</div>
-                <div class="sim-stat-lbl" data-i18n="simTimeLbl">Süre</div>
-              </div>
-              <div>
-                <div class="sim-stat-val" id="simDist">0.0</div>
-                <div class="sim-stat-lbl">km</div>
-              </div>
-            </div>
-
-            <div class="sim-bottom-nav" id="simBottomNav">
-              <div data-i18n="sbFeed">Akış</div>
-              <div data-i18n="sbGarage">Garaj</div>
-              <div class="nav-active" data-i18n="sbRecord">● Kaydet</div>
-              <div data-i18n="sbCoach">AI Koç</div>
-              <div data-i18n="sbGoals">Hedef</div>
-            </div>
-
-            <div class="sim-countdown-overlay" id="simOverlay">
-              <div class="ring-wrap">
-                <svg width="128" height="128" viewBox="0 0 128 128">
-                  <circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.14)" stroke-width="7" fill="none"/>
-                  <circle id="simProgressArc" cx="64" cy="64" r="56" stroke="#c6ff00" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="351.86" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.85s linear;"/>
-                </svg>
-                <div class="ring-num" id="simRingNum">3</div>
-              </div>
-              <button type="button" class="sim-btn" id="simCancelBtn" data-i18n="simCancel">İptal</button>
-            </div>
-          </div>
-          <div style="text-align:center; font-size:0.75rem; color:var(--text-dim); margin-top:10px;" data-i18n="simHint">Canlı önizleme — butonlara dokunarak alt menü geçişini test edin.</div>
-        </div>
-      </div>
-
-      <!-- Bento Grid of other missing features -->
-      <div class="bento-grid">
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">🏔️</div>
-            <span class="tag-mini new">3D / MP4</span>
-          </div>
-          <h3 data-i18n="b1T">3D Arazi Uçuş Animasyonu (Flyover)</h3>
-          <p data-i18n="b1D">MapLibre GL JS, AWS Terrarium 3D yükseklik verisi ve Esri uydu görüntüsüyle sinematik rota uçuşu, yükseklik grafiği, tam ekran önizleme ve MP4 video çıktısı.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box orange">🌙</div>
-            <span class="tag-mini pro">PRO</span>
-          </div>
-          <h3 data-i18n="b2T">Gece Kokpiti (AMOLED Modu)</h3>
-          <p data-i18n="b2D">Gece sürüşlerinde göz yormayan gerçek siyah (#000000) AMOLED zemin, dev JetBrains Mono telemetri rakamları ve pil dostu %48 otomatik parlaklık ayarı.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box lime">🎨</div>
-            <span class="tag-mini new" data-i18n="tag4Themes">4 TEMA</span>
-          </div>
-          <h3 data-i18n="b3T">4 Renk Teması &amp; 4 Harita Katmanı</h3>
-          <p data-i18n="b3D">Tarmac Lime, Alpine Light, Gravel Ember ve Night Cyan temalarıyla arayüzü özelleştirin; OSM, CyclOSM, OpenTopoMap ve Esri Uydu katmanları arasında geçin.</p>
-          <div class="theme-preview-box" id="themePreviewBox">
-            <span class="theme-preview-label" id="themePreviewLabel">TARMAC LIME</span>
-            <div class="swatch-row">
-              <button type="button" class="swatch-btn active" style="background:#c6ff00; color:#c6ff00;" data-theme-name="TARMAC LIME" data-theme-accent="#c6ff00" data-theme-bg="#0b1116" aria-label="Tarmac Lime"></button>
-              <button type="button" class="swatch-btn" style="background:#e2e8f0; color:#e2e8f0;" data-theme-name="ALPINE LIGHT" data-theme-accent="#0284c7" data-theme-bg="#f1f5f9" aria-label="Alpine Light"></button>
-              <button type="button" class="swatch-btn" style="background:#ff7a00; color:#ff7a00;" data-theme-name="GRAVEL EMBER" data-theme-accent="#ff7a00" data-theme-bg="#1a110a" aria-label="Gravel Ember"></button>
-              <button type="button" class="swatch-btn" style="background:#22d3ee; color:#22d3ee;" data-theme-name="NIGHT CYAN" data-theme-accent="#22d3ee" data-theme-bg="#06101e" aria-label="Night Cyan"></button>
-            </div>
-          </div>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">🛡️</div>
-            <span class="tag-mini new" data-i18n="tagGps">GPS FİLTRE</span>
-          </div>
-          <h3 data-i18n="b4T">Kör Nokta &amp; Tünel Rota Tamamlama</h3>
-          <p data-i18n="b4D">Tünel ve sinyal kesintilerinde rota bütünlüğünü korur; 100 km/sa üstü imkansız GPS sıçramalarını (outlier) otomatik temizler.</p>
-          <div class="status-chips">
-            <span class="status-chip ok">TRACKED</span>
-            <span class="status-chip est">ESTIMATED</span>
-            <span class="status-chip gap">GAP_UNRESOLVED</span>
-          </div>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box">🔔</div>
-            <span class="tag-mini new" data-i18n="tagQuick">HIZLI AKSİYON</span>
-          </div>
-          <h3 data-i18n="b5T">Kilit Ekranı Bildirim Kontrolleri</h3>
-          <p data-i18n="b5D">Telefon kilidini açmadan bildirim panelinden Duraklat / Devam Et, Tur (Lap) işaretleme ve sesli veya yazılı hızlı sürüş notu (RemoteInput) ekleme.</p>
-        </article>
-
-        <article class="card reveal">
-          <div class="card-top-row">
-            <div class="icon-box orange">🌬️</div>
-            <span class="tag-mini pro">PRO</span>
-          </div>
-          <h3 data-i18n="b6T">Rüzgar Radarı &amp; Akıllı Oto-Klip</h3>
-          <p data-i18n="b6D">Rüzgar yönü ve şiddetine göre tempo stratejinizi planlayın; hareket/ivme algılama destekli Oto-Klip ile öne çıkan sürüş anlarını otomatik yakalayın.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Visual Showcase Gallery (Original 6 Screenshots Untouched) -->
-    <section id="gorseller">
-      <div class="section-head reveal">
-        <h2 data-i18n="galTitle">PedalTra Görsel Vitrini</h2>
-        <p data-i18n="galDesc">Büyütmek için herhangi bir görsele dokunun.</p>
-      </div>
-
-      <div class="gallery-grid">
-        <figure class="shot-card reveal" data-caption-tr="Canlı GPS & Harita — CyclOSM harita, nabız ve telsiz" data-caption-en="Live GPS & Map — CyclOSM map, heart rate & radio">
-          <div class="shot-frame">
-            <img src="assets/screen-ride.jpg" alt="Canlı GPS Sürüş Ekranı" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g1T">Canlı GPS &amp; Harita</h4>
-            <p data-i18n="g1D">CyclOSM harita, nabız ve telsiz</p>
-          </figcaption>
-        </figure>
-
-        <figure class="shot-card reveal" data-caption-tr="Sanal Garaj & Bakım — Bisiklet detayları ve aşınma takibi" data-caption-en="Virtual Garage & Maintenance — Bike specs & wear tracking">
-          <div class="shot-frame">
-            <img src="assets/screen-garage.jpg" alt="Sanal Garaj Silverado" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g2T">Sanal Garaj &amp; Bakım</h4>
-            <p data-i18n="g2D">Bisiklet detayları ve aşınma takibi</p>
-          </figcaption>
-        </figure>
-
-        <figure class="shot-card reveal" data-caption-tr="AI Koç — Akıllı antrenman ve bakım koçu" data-caption-en="AI Coach — Smart training & maintenance coach">
-          <div class="shot-frame">
-            <img src="assets/screen-ai.jpg" alt="PedalTra AI Koç" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g3T">AI Koç</h4>
-            <p data-i18n="g3D">Akıllı antrenman ve bakım koçu</p>
-          </figcaption>
-        </figure>
-
-        <figure class="shot-card reveal" data-caption-tr="Mesajlar — Karşılıklı takipçi sohbetleri" data-caption-en="Messages — Mutual follower chats">
-          <div class="shot-frame">
-            <img src="assets/screen-messages.jpg" alt="PedalTra Mesajlar" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g4T">Mesajlar</h4>
-            <p data-i18n="g4D">Karşılıklı takipçi sohbetleri</p>
-          </figcaption>
-        </figure>
-
-        <figure class="shot-card reveal" data-caption-tr="Hedefler & Kupalar — Meydan okumalar ve istatistikler" data-caption-en="Goals & Trophies — Challenges and statistics">
-          <div class="shot-frame">
-            <img src="assets/screen-goals.jpg" alt="Hedefler ve Kupalar" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g5T">Hedefler &amp; Kupalar</h4>
-            <p data-i18n="g5D">Meydan okumalar ve istatistikler</p>
-          </figcaption>
-        </figure>
-
-        <figure class="shot-card reveal" data-caption-tr="Ayarlar & Wear OS — Tema, dil ve saat eşleştirme" data-caption-en="Settings & Wear OS — Theme, language & watch pairing">
-          <div class="shot-frame">
-            <img src="assets/screen-settings.jpg" alt="Uygulama Ayarları ve Wear OS" loading="lazy" />
-          </div>
-          <figcaption class="shot-meta">
-            <h4 data-i18n="g6T">Ayarlar &amp; Wear OS</h4>
-            <p data-i18n="g6D">Tema, dil ve saat eşleştirme</p>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Mutual Messaging -->
-    <section id="mesajlasma">
-      <div class="msg-section reveal">
-        <div>
-          <div class="badge" data-i18n="msgBadge">💬 Topluluk • Karşılıklı Takip</div>
-          <h2 style="font-family:var(--font-display); font-size:clamp(1.6rem, 2.8vw, 2.15rem); margin-bottom:12px;" data-i18n="msgTitle">Takipçiler Arasında Karşılıklı Mesajlaşma</h2>
-          <p style="color:var(--text-muted);" data-i18n="msgDesc">
-            PedalTra’nın dahili Mesajlar deneyimiyle yalnızca karşılıklı takipleştiğiniz bisiklet dostlarınızla güvenli ve hızlı şekilde iletişim kurun. Tek dokunuşla yeni sohbet başlatın, rota önerileri paylaşın ve hafta sonu sürüşlerinizi uygulama dışına çıkmadan organize edin.
-          </p>
-          <div class="pill-list">
-            <span class="pill" data-i18n="msgP1">Karşılıklı Takip Güvencesi</span>
-            <span class="pill" data-i18n="msgP2">Yeni Sohbet Başlatma</span>
-            <span class="pill" data-i18n="msgP3">Anlık Mesaj Geçmişi</span>
-            <span class="pill" data-i18n="msgP4">Sürüş Planlama</span>
-          </div>
-        </div>
-
-        <div class="phone-wrap">
-          <div class="phone-glow"></div>
-          <div class="phone" aria-label="PedalTra Mesajlar Ekranı Önizlemesi">
-            <div class="phone-notch"></div>
-            <div class="phone-top">
-              <span data-i18n="msgPhoneTitle">PedalTra • Mesajlar</span>
-              <span style="color:var(--emerald); font-weight:700;" data-i18n="msgOnline">● Çevrimiçi</span>
-            </div>
-            <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px; font-weight:600;" data-i18n="msgStart">Yeni sohbet başlat</div>
-            <div class="chip-row">
-              <div class="user-chip"><span class="avatar">A</span>Aslı K.</div>
-              <div class="user-chip"><span class="avatar">M</span>Mert Y.</div>
-              <div class="user-chip"><span class="avatar">E</span>Ece D.</div>
-            </div>
-            <div class="chat-list">
-              <div class="chat-item">
-                <span class="avatar lg">A</span>
-                <div class="chat-meta">
-                  <div class="chat-head"><span>Aslı Kaya</span><span class="chat-time" data-i18n="msgT1">Az önce</span></div>
-                  <div class="chat-snippet" data-i18n="msgC1">Pazar sabahı sahil rotasına çıkıyor muyuz?</div>
-                </div>
-                <span class="unread-dot"></span>
-              </div>
-              <div class="chat-item">
-                <span class="avatar lg">M</span>
-                <div class="chat-meta">
-                  <div class="chat-head"><span>Mert Yılmaz</span><span class="chat-time">18:05</span></div>
-                  <div class="chat-snippet" data-i18n="msgC2">Sen: GPX rotasını birazdan paylaşıyorum.</div>
-                </div>
-              </div>
-              <div class="chat-item">
-                <span class="avatar lg">E</span>
-                <div class="chat-meta">
-                  <div class="chat-head"><span>Ece Demir</span><span class="chat-time" data-i18n="msgT3">Dün</span></div>
-                  <div class="chat-snippet" data-i18n="msgC3">Lastik basıncını kaça ayarladın?</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Wear OS Banner -->
-    <section id="wear-os">
-      <div class="split-banner reveal">
-        <div>
-          <div class="badge badge-pro" data-i18n="wearBadge">⌚ Wear OS • PRO Özelliği</div>
-          <h2 style="font-family:var(--font-display); font-size:clamp(1.6rem, 2.8vw, 2.15rem); margin-bottom:12px;" data-i18n="wearTitle">Bileğinizde Canlı Sürüş Asistanı</h2>
-          <p style="color:var(--text-muted);" data-i18n="wearDesc">
-            Telefonunuzu cebinizden çıkarmadan 6 haneli kodla saatinizi eşleştirin; sürüşe başlamadan önce garajınızdaki bisikleti doğrudan saatten seçin ve yüksek kontrastlı temalarla sürüşünüzü yönetin. Bağlantı kopsa bile sürüşleriniz kuyrukta güvenle saklanır.
-          </p>
-
-          <div class="flow-steps">
-            <span class="flow-step" data-i18n="ws1">1. Başlat</span>
-            <span style="align-self:center;">→</span>
-            <span class="flow-step" data-i18n="ws2">2. Bisiklet Seç</span>
-            <span style="align-self:center;">→</span>
-            <span class="flow-step" data-i18n="ws3">3. 3-2-1 Geri Sayım</span>
-            <span style="align-self:center;">→</span>
-            <span class="flow-step" data-i18n="ws4">4. Otomatik Aktarım</span>
-          </div>
-
-          <div class="pill-list">
-            <span class="pill" data-i18n="wp1">Anlık Hız (km/sa)</span>
-            <span class="pill" data-i18n="wp2">Canlı Nabız (BPM)</span>
-            <span class="pill" data-i18n="wp3">BLE Nabız Yayını</span>
-            <span class="pill" data-i18n="wp4">GPS Doğruluk Kilidi</span>
-            <span class="pill" data-i18n="wp5">Otomatik Tur &amp; Duraklatma</span>
-            <span class="pill" data-i18n="wp6">Ambient Mod &amp; Çevrimdışı Kuyruk</span>
-          </div>
-        </div>
-
-        <div>
-          <div class="watch-mock">
-            <div style="font-size:0.68rem; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:6px;">GRAVEL • GPS ±14m</div>
-            <div class="speed">28.4</div>
-            <small style="color:var(--text-muted); font-size:0.78rem;">km/sa</small>
-            <div style="display:flex; gap:14px; margin-top:14px; font-size:0.78rem; font-family:var(--font-mono); color:#e2e8f0;">
-              <span><span class="heart-beat">❤️</span> 148</span>
-              <span>▲ 320m</span>
-            </div>
-            <div style="font-size:0.66rem; color:var(--emerald); margin-top:8px; font-weight:700;" data-i18n="watchSynced">✓ Sürüş aktarıldı</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Roadmap / Upcoming -->
-    <section id="yol-haritasi">
-      <div class="section-head reveal">
-        <div class="badge badge-soon" data-i18n="rmBadge">🚀 Yol Haritası • Geliştiriliyor</div>
-        <h2 data-i18n="rmTitle">Yakında PedalTra'da</h2>
-        <p data-i18n="rmDesc">Çoklu platform ve topluluk vizyonumuz kapsamında aktif olarak üzerinde çalışılan modüller.</p>
-      </div>
-
-      <div class="grid-3">
-        <article class="roadmap-card reveal">
-          <div class="world-radar" aria-hidden="true">
-            <span class="radar-pin" style="top:32%; left:48%;"></span>
-            <span class="radar-pin" style="top:40%; left:26%; animation-delay:0.4s;"></span>
-            <span class="radar-pin" style="top:54%; left:68%; animation-delay:0.9s;"></span>
-            <span class="radar-pin past" style="top:28%; left:62%;"></span>
-            <span class="radar-pin past" style="top:64%; left:40%;"></span>
-            <span class="radar-pin past" style="top:46%; left:80%;"></span>
-            <span class="radar-pin past" style="top:62%; left:18%;"></span>
-          </div>
-          <div class="badge badge-soon" style="margin-bottom:10px;" data-i18n="soonPill">Yakında</div>
-          <h3>PedalTra World</h3>
-          <p style="color:var(--text-muted); font-size:0.91rem;" data-i18n="rm1D">
-            Canlı dünya haritasında aktif sürücüleri anonim pinler ve pin kümeleme ile görün; son 24 saat izleri, gizlilik yuvarlaması (fuzzing) ve günlük/haftalık/aylık toplam km rozetlerini takip edin.
-          </p>
-        </article>
-
-        <article class="roadmap-card reveal">
-          <div class="badge badge-soon" style="margin-bottom:12px;" data-i18n="devPill">Geliştirme Aşamasında</div>
-          <h3 data-i18n="rm2T">Gelişmiş Otomatik Duraklatma (Auto-Pause)</h3>
-          <p style="color:var(--text-muted); font-size:0.91rem;" data-i18n="rm2D">
-            3.0 km/sa hız eşiği altında otomatik duraklatma, ~3.8 km/sa hysteresis devam eşiği, GPS ön-tamponu (pre-resume buffer) ile sıfır rota kaybı ve manuel/otomatik duraklatma ayrımı.
-          </p>
-        </article>
-
-        <article class="roadmap-card reveal">
-          <div class="badge badge-soon" style="margin-bottom:12px;" data-i18n="devPill">Geliştirme Aşamasında</div>
-          <h3 data-i18n="rm3T">iOS, iPadOS &amp; watchOS</h3>
-          <p style="color:var(--text-muted); font-size:0.91rem;" data-i18n="rm3D">
-            Aynı veritabanı ve ortak Pro aboneliğiyle iPhone, iPad (geniş ekran düzeni) ve Apple Watch (HKWorkoutSession &amp; canlı nabız köprüsü) desteği hazırlanıyor.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- Community Video & Instagram -->
-    <section id="topluluk">
-      <div class="community-card reveal">
-        <div>
-          <div class="badge badge-pro">@pedaltra.app</div>
-          <h2 style="font-family:var(--font-display); font-size:clamp(1.65rem, 3vw, 2.25rem); margin-bottom:12px;" data-i18n="igTitle">Yol Hikayelerini Takip Et</h2>
-          <p style="color:var(--text-muted); margin-bottom:24px; max-width:520px;" data-i18n="igDesc">
-            Yeni sürüş rotaları, güncelleme duyuruları, 3D uçuş videoları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.
-          </p>
-          <a href="https://www.instagram.com/pedaltra.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="igCta">Instagram'da Takip Et ↗</a>
-        </div>
-
-        <div class="video-wrap">
-          <video controls playsinline preload="metadata" poster="assets/pedaltra-logo.jpg">
-            <source src="assets/1000485785.mp4" type="video/mp4" />
-          </video>
-        </div>
-      </div>
-    </section>
-
-    <!-- Free vs Pro Comparison & Pricing -->
-    <section id="pro">
-      <div class="section-head reveal">
-        <h2 data-i18n="proTitle">PedalTra Free &amp; Pro Karşılaştırması</h2>
-        <p data-i18n="proDesc">Abonelik yönetimi tek merkezden güvenle senkronize edilir. İstediğiniz zaman planınızı değiştirin.</p>
-      </div>
-
-      <div class="compare-wrap reveal">
-        <div class="free-note">
-          <span style="font-size:1.15rem; color:var(--emerald); flex-shrink:0;">✔</span>
-          <div data-i18n="freeNote">GPS kayıt, 3-2-1 tam ekran modu, harita, GPX/FIT dışa aktarma, akış, mesajlar, hedefler ve ekipman takibi gibi temel bisiklet özellikleri Free planda da sınırsızdır.</div>
-        </div>
-
-        <div class="compare-card">
-          <table class="compare-table" aria-label="Free ve Pro Karşılaştırma Tablosu">
-            <thead>
-              <tr>
-                <th data-i18n="thFeat">Özellik</th>
-                <th>FREE</th>
-                <th class="pro-col">PRO</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-i18n="tr1">AI sürüş analizi</td>
-                <td class="free-val" data-i18n="tr1F">1 / gün</td>
-                <td class="pro-val" data-i18n="tr1P">5 / gün</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr2">AI koç sorusu</td>
-                <td class="free-val" data-i18n="tr2F">5 / ay</td>
-                <td class="pro-val" data-i18n="tr2P">15 / gün</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr3">Trend &amp; rota yorumu</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr4">Garaj bisikletleri</td>
-                <td class="free-val" data-i18n="tr4F">1 bisiklet</td>
-                <td class="pro-val" data-i18n="unlVal">Sınırsız</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr5">BLE Sensör desteği</td>
-                <td class="free-val" data-i18n="tr5F">1 sensör</td>
-                <td class="pro-val" data-i18n="unlVal">Sınırsız</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr6">Wear OS saat eşleştirme</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr7">Sürüşte Telsiz</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr8">Rüzgar Radarı &amp; Oto-Klip</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr9">Peloton Lobisi &amp; Kopma Alarmı</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr10">Gece Kokpiti (AMOLED)</td>
-                <td class="free-val" data-i18n="offVal">Kapalı</td>
-                <td class="pro-val" data-i18n="onVal">Açık</td>
-              </tr>
-              <tr>
-                <td data-i18n="tr11">Diğer tüm temel özellikler</td>
-                <td class="free-val" data-i18n="unlVal">Sınırsız</td>
-                <td class="pro-val" data-i18n="unlVal">Sınırsız</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="grid-2 pricing-grid">
-        <article class="card pricing-card featured reveal">
-          <div>
-            <div class="badge badge-savings" style="margin-bottom:10px;" data-i18n="p1Badge">%17 Tasarruf • En Avantajlı</div>
-            <h3 data-i18n="p1Title">Yıllık Pro</h3>
-            <div class="price-row">
-              <span class="price-old">$24</span>
-              <span class="price">$20</span>
-            </div>
-            <div class="price-note" data-i18n="p1Note">Aylık yaklaşık $1.67 • Yıllık faturalandırılır</div>
-            <div class="savings-pill" data-i18n="p1Save">$4 tasarruf (%17 avantaj)</div>
-            <p data-i18n="p1Desc">Tüm yıl boyunca geniş AI koçluk hakları, Wear OS eşleştirme, sınırsız garaj bisikleti, sınırsız BLE sensör, telsiz, Gece Kokpiti ve Peloton araçları.</p>
-          </div>
-        </article>
-
-        <article class="card pricing-card reveal">
-          <div>
-            <h3 data-i18n="p2Title">3 Aylık Pro</h3>
-            <div class="price-row">
-              <span class="price">$6</span>
-            </div>
-            <div class="price-note" data-i18n="p2Note">Aylık $2.00 • 3 ayda bir faturalandırılır</div>
-            <p style="margin-top:34px;" data-i18n="p2Desc">Sezon boyu kesintisiz sürüş takibi, Wear OS senkronizasyonu ve tüm Pro özelliklere erişim.</p>
-          </div>
-        </article>
-      </div>
-
-      <!-- 9 Languages Strip -->
-      <div class="lang-strip reveal" aria-label="Desteklenen Diller">
-        <span class="lang-chip">🇹🇷 Türkçe</span>
-        <span class="lang-chip">🇬🇧 English</span>
-        <span class="lang-chip">🇩🇪 Deutsch</span>
-        <span class="lang-chip">🇫🇷 Français</span>
-        <span class="lang-chip">🇪🇸 Español</span>
-        <span class="lang-chip">🇮🇹 Italiano</span>
-        <span class="lang-chip">🇳🇱 Nederlands</span>
-        <span class="lang-chip">🇵🇱 Polski</span>
-        <span class="lang-chip">🇯🇵 日本語</span>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" />
-        <div><strong>MGKSoft</strong> • Darıca / Kocaeli, Türkiye</div>
-      </div>
-      <div>pedaltra.com • <a href="mailto:gkoylu@gmail.com" style="color:var(--accent);">gkoylu@gmail.com</a></div>
-      <div data-i18n="footerCopy">© 2026 PedalTra — Tüm hakları saklıdır.</div>
-    </div>
-  </footer>
-
-  <!-- Lightbox Modal -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Görsel Önizleme">
-    <button type="button" class="lightbox-close" id="lbClose" aria-label="Kapat">×</button>
-    <button type="button" class="lightbox-prev" id="lbPrev" aria-label="Önceki">‹</button>
-    <img id="lbImg" src="" alt="PedalTra preview" />
-    <div class="lightbox-caption" id="lbCap"></div>
-    <button type="button" class="lightbox-next" id="lbNext" aria-label="Sonraki">›</button>
-  </div>
-
-  <script>
-    const I18N = {
-      tr: {
-        navFeatures: "Özellikler",
-        navNew: "Yenilikler",
-        navGallery: "Görseller",
-        navMessages: "Mesajlaşma",
-        navWear: "Wear OS",
-        navRoadmap: "Yol Haritası",
-        navCommunity: "Topluluk",
-        navPro: "PedalTra Pro",
-        navCta: "Keşfet",
-        heroBadge: "MGKSoft • Android & Wear OS",
-        heroTitle: 'Her Pedalda <span class="highlight">Yapay Zeka, Sensör</span> ve Saat Ekosistemi',
-        heroDesc: "PedalTra; canlı GPS sürüş kaydı, 3-2-1 tam ekran modu, 3D arazi uçuş animasyonu, sanal garaj parça aşınma takibi, BLE nabız/kadans sensör desteği, Gemini destekli AI Koç, peloton telsizi ve Wear OS akıllı saat deneyimini tek çatı altında birleştiren yeni nesil bisiklet uygulamasıdır.",
-        heroCtaNew: "Yeni Özellikleri Gör",
-        heroCta1: "Özellikleri İncele",
-        heroCta2: "Wear OS Modu",
-        metaMapBold: "OpenStreetMap", metaMap: "Ücretsiz Harita",
-        metaLangBold: "9 Dil", metaLang: "Tam Destek",
-        metaBleBold: "BLE & Wear OS", metaBle: "Canlı Veri",
-        meta3dBold: "3D Flyover", meta3d: "MP4 Video",
-        phoneHeader: "PedalTra • Garaj",
-        phoneRideTitle: "Aktif Sürüş Özeti",
-        phoneAiNote: "AI Koç: Harika tempo, bakım durumunuz güncel.",
-        phoneWearTitle: "Ekipman Aşınma Takibi",
-        partChain: "Zincir", partTire: "Dış Lastik", partBrake: "Fren Balatası",
-        phoneBle: "📡 BLE Sensör Bağlı",
-        phoneAnalyze: "✦ Analiz Et",
-        kpi1V: "9 Dil", kpi1L: "TR, EN, DE, FR, ES, IT, NL, PL, JA",
-        kpi2L: "6 Haneli Kolay Eşleştirme",
-        kpi3L: "Canlı Nabız & Kadans",
-        kpi4L: "Kuyruk & Otomatik Sync",
-        kpi5V: "4 Tema", kpi5L: "Tarmac, Alpine, Gravel, Night",
-        kpi6L: "Arazi Uçuş Animasyonu",
-        featBadge: "Bisiklet Ekosistemi",
-        featTitle: "Tek Uygulamada Tüm Bisiklet Ekosistemi",
-        featDesc: "Akış, Garaj, Kaydet, AI Koç, Hedefler, Sürüşlerim, Peloton ve Mesajlar deneyimi tek bakışta elinizin altında.",
-        f1T: "Canlı GPS Sürüş Kaydı", f1D: "Ekran kilitliyken kesintisiz arka plan konum takibi, OpenStreetMap tabanlı rota çizimi, anlık hız, mesafe ve tırmanış analizi.",
-        f2T: "Sanal Garaj & Bakım", f2D: "Zincir, lastik ve fren balatası gibi parçaların kilometre bazlı aşınma takibi, sıfırlama ve bakım zamanı uyarıları.",
-        f3T: "BLE Sensör Desteği", f3D: "Ücretsiz planda 1 adet, Pro planda sınırsız BLE sensör ekleyip düzenleyerek canlı nabız ve kadans verilerinizi anlık kaydedin.",
-        f4T: "AI Koç (Gemini Destekli)", f4D: "Sürüş geçmişinize göre akıllı koçluk, rota önerisi, ekipman analizi ve bisiklet fotoğrafı doğrulama özellikleri.",
-        f5T: "Topluluk, Fistbump & Mesajlar", f5D: "Rotalarınızı topluluk akışında paylaşın, fistbump ile destek verin ve karşılıklı takipleştiğiniz bisikletçilerle mesajlaşın.",
-        f6T: "Paylaşım Stüdyosu", f6D: "Sürüş sonrasında 9:16 Hikaye formatında ve şeffaf etiket PNG çıktılarıyla performansınızı sosyal medyada paylaşın.",
-        f7T: "Çevrimdışı (Offline) Sürüş Modu", f7D: "İnternetin çekmediği dağlık veya kırsal rotalarda GPS, hız ve nabız verileri cihazda saklanır; bağlantı geldiğinde çift kayıt olmadan otomatik eşitlenir.",
-        f8T: "GPX / FIT İçe & Dışa Aktarma", f8D: "Farklı cihaz veya platformlardaki .GPX ve .FIT dosyalarını tek dokunuşla içeri aktarın; kendi rotalarınızı kayıpsız dışa aktarın.",
-        f9T: "Peloton Lobisi & Canlı Telsiz", f9D: "Planlanan mavi rota, canlı turuncu iz ve altın lider piniyle grup sürüşlerini yönetin; peloton kopma alarmı ve grup içi canlı telsiz odalarıyla iletişimde kalın.",
-        tagAdded: "EKLENDİ", tag4Themes: "4 TEMA", tagGps: "GPS FİLTRE", tagQuick: "HIZLI AKSİYON",
-        newBadge: "✨ Yeni Eklenen & İleri Özellikler",
-        newTitle: "Sitede Olmayan, PedalTra'da Hazır Güçlü Yetenekler",
-        newDesc: "Son sürümlerle tamamlanan odak odaklı tam ekran sürüş akışı, 3D rota uçuş videosu, Gece Kokpiti, akıllı GPS kurtarma ve Pro saha araçları.",
-        cdBadge: "⏱️ YENİ • Test Edildi & Hazır",
-        cdTitle: "3 → 2 → 1 → Başla! Geri Sayım & Otomatik Tam Ekran Sürüş Modu",
-        cdDesc: "Başlat’a dokunduğunuz anda koyu cam (glassmorphism) tasarımlı, dairesel ilerleme halkalı 3 → 2 → 1 → Başla! geri sayımı açılır. Alt menü barı akıcı biçimde aşağı kayıp gizlenir ve harita ekranın en altına kadar boşluksuz uzanır.",
-        cdL1: 'Arka planda GPS ön-ısınma ve geri sayım sırasında "İptal" ile sıfır kayıtla başlangıca dönüş',
-        cdL2: "Manuel duraklatma veya sürüş bitiminde alt menü barı akıcı biçimde geri gelir",
-        cdL3: "Otomatik duraklatmada ekran zıplamaz; alt bar gizli kalmaya devam eder",
-        cdL4: "Manuel devamda geri sayım olmadan doğrudan tam ekran kayda dönülür",
-        cdL5: "9 dil desteği, ekran açık tutma (Wake Lock) ve çift tıklama korumalı butonlar",
-        simStart: "▶ Başlat (3-2-1)", simPause: "⏸ Manuel Duraklat", simAutoPause: "🟡 Oto-Duraklat",
-        simResume: "↻ Devam Et", simStop: "■ Bitir", simCancel: "İptal",
-        simTimeLbl: "Süre", sbFeed: "Akış", sbGarage: "Garaj", sbRecord: "● Kaydet", sbCoach: "AI Koç", sbGoals: "Hedef",
-        simHint: "Canlı önizleme — butonlara dokunarak alt menü geçişini test edin.",
-        simGo: "Başla!",
-        simStIdle: "HAZIR", simStCount: "GERİ SAYIM", simStRec: "● KAYITTA", simStManPause: "DURAKLATILDI", simStAutoPause: "OTO-DURAKLATILDI",
-        b1T: "3D Arazi Uçuş Animasyonu (Flyover)", b1D: "MapLibre GL JS, AWS Terrarium 3D yükseklik verisi ve Esri uydu görüntüsüyle sinematik rota uçuşu, yükseklik grafiği, tam ekran önizleme ve MP4 video çıktısı.",
-        b2T: "Gece Kokpiti (AMOLED Modu)", b2D: "Gece sürüşlerinde göz yormayan gerçek siyah (#000000) AMOLED zemin, dev JetBrains Mono telemetri rakamları ve pil dostu %48 otomatik parlaklık ayarı.",
-        b3T: "4 Renk Teması & 4 Harita Katmanı", b3D: "Tarmac Lime, Alpine Light, Gravel Ember ve Night Cyan temalarıyla arayüzü özelleştirin; OSM, CyclOSM, OpenTopoMap ve Esri Uydu katmanları arasında geçin.",
-        b4T: "Kör Nokta & Tünel Rota Tamamlama", b4D: "Tünel ve sinyal kesintilerinde rota bütünlüğünü korur; 100 km/sa üstü imkansız GPS sıçramalarını (outlier) otomatik temizler.",
-        b5T: "Kilit Ekranı Bildirim Kontrolleri", b5D: "Telefon kilidini açmadan bildirim panelinden Duraklat / Devam Et, Tur (Lap) işaretleme ve sesli veya yazılı hızlı sürüş notu (RemoteInput) ekleme.",
-        b6T: "Rüzgar Radarı & Akıllı Oto-Klip", b6D: "Rüzgar yönü ve şiddetine göre tempo stratejinizi planlayın; hareket/ivme algılama destekli Oto-Klip ile öne çıkan sürüş anlarını otomatik yakalayın.",
-        galTitle: "PedalTra Görsel Vitrini", galDesc: "Büyütmek için herhangi bir görsele dokunun.",
-        g1T: "Canlı GPS & Harita", g1D: "CyclOSM harita, nabız ve telsiz",
-        g2T: "Sanal Garaj & Bakım", g2D: "Bisiklet detayları ve aşınma takibi",
-        g3T: "AI Koç", g3D: "Akıllı antrenman ve bakım koçu",
-        g4T: "Mesajlar", g4D: "Karşılıklı takipçi sohbetleri",
-        g5T: "Hedefler & Kupalar", g5D: "Meydan okumalar ve istatistikler",
-        g6T: "Ayarlar & Wear OS", g6D: "Tema, dil ve saat eşleştirme",
-        msgBadge: "💬 Topluluk • Karşılıklı Takip",
-        msgTitle: "Takipçiler Arasında Karşılıklı Mesajlaşma",
-        msgDesc: "PedalTra’nın dahili Mesajlar deneyimiyle yalnızca karşılıklı takipleştiğiniz bisiklet dostlarınızla güvenli ve hızlı şekilde iletişim kurun. Tek dokunuşla yeni sohbet başlatın, rota önerileri paylaşın ve hafta sonu sürüşlerinizi uygulama dışına çıkmadan organize edin.",
-        msgP1: "Karşılıklı Takip Güvencesi", msgP2: "Yeni Sohbet Başlatma", msgP3: "Anlık Mesaj Geçmişi", msgP4: "Sürüş Planlama",
-        msgPhoneTitle: "PedalTra • Mesajlar", msgOnline: "● Çevrimiçi", msgStart: "Yeni sohbet başlat",
-        msgT1: "Az önce", msgC1: "Pazar sabahı sahil rotasına çıkıyor muyuz?", msgC2: "Sen: GPX rotasını birazdan paylaşıyorum.", msgT3: "Dün", msgC3: "Lastik basıncını kaça ayarladın?",
-        wearBadge: "⌚ Wear OS • PRO Özelliği",
-        wearTitle: "Bileğinizde Canlı Sürüş Asistanı",
-        wearDesc: "Telefonunuzu cebinizden çıkarmadan 6 haneli kodla saatinizi eşleştirin; sürüşe başlamadan önce garajınızdaki bisikleti doğrudan saatten seçin ve yüksek kontrastlı temalarla sürüşünüzü yönetin. Bağlantı kopsa bile sürüşleriniz kuyrukta güvenle saklanır.",
-        ws1: "1. Başlat", ws2: "2. Bisiklet Seç", ws3: "3. 3-2-1 Geri Sayım", ws4: "4. Otomatik Aktarım",
-        wp1: "Anlık Hız (km/sa)", wp2: "Canlı Nabız (BPM)", wp3: "BLE Nabız Yayını", wp4: "GPS Doğruluk Kilidi", wp5: "Otomatik Tur & Duraklatma", wp6: "Ambient Mod & Çevrimdışı Kuyruk",
-        watchSynced: "✓ Sürüş aktarıldı",
-        rmBadge: "🚀 Yol Haritası • Geliştiriliyor", rmTitle: "Yakında PedalTra'da",
-        rmDesc: "Çoklu platform ve topluluk vizyonumuz kapsamında aktif olarak üzerinde çalışılan modüller.",
-        soonPill: "Yakında", devPill: "Geliştirme Aşamasında",
-        rm1D: "Canlı dünya haritasında aktif sürücüleri anonim pinler ve pin kümeleme ile görün; son 24 saat izleri, gizlilik yuvarlaması (fuzzing) ve günlük/haftalık/aylık toplam km rozetlerini takip edin.",
-        rm2T: "Gelişmiş Otomatik Duraklatma (Auto-Pause)",
-        rm2D: "3.0 km/sa hız eşiği altında otomatik duraklatma, ~3.8 km/sa hysteresis devam eşiği, GPS ön-tamponu (pre-resume buffer) ile sıfır rota kaybı ve manuel/otomatik duraklatma ayrımı.",
-        rm3T: "iOS, iPadOS & watchOS",
-        rm3D: "Aynı veritabanı ve ortak Pro aboneliğiyle iPhone, iPad (geniş ekran düzeni) ve Apple Watch (HKWorkoutSession & canlı nabız köprüsü) desteği hazırlanıyor.",
-        igTitle: "Yol Hikayelerini Takip Et",
-        igDesc: "Yeni sürüş rotaları, güncelleme duyuruları, 3D uçuş videoları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.",
-        igCta: "Instagram'da Takip Et ↗",
-        proTitle: "PedalTra Free & Pro Karşılaştırması",
-        proDesc: "Abonelik yönetimi tek merkezden güvenle senkronize edilir. İstediğiniz zaman planınızı değiştirin.",
-        freeNote: "GPS kayıt, 3-2-1 tam ekran modu, harita, GPX/FIT dışa aktarma, akış, mesajlar, hedefler ve ekipman takibi gibi temel bisiklet özellikleri Free planda da sınırsızdır.",
-        thFeat: "Özellik", offVal: "Kapalı", onVal: "Açık", unlVal: "Sınırsız",
-        tr1: "AI sürüş analizi", tr1F: "1 / gün", tr1P: "5 / gün",
-        tr2: "AI koç sorusu", tr2F: "5 / ay", tr2P: "15 / gün",
-        tr3: "Trend & rota yorumu",
-        tr4: "Garaj bisikletleri", tr4F: "1 bisiklet",
-        tr5: "BLE Sensör desteği", tr5F: "1 sensör",
-        tr6: "Wear OS saat eşleştirme",
-        tr7: "Sürüşte Telsiz",
-        tr8: "Rüzgar Radarı & Oto-Klip",
-        tr9: "Peloton Lobisi & Kopma Alarmı",
-        tr10: "Gece Kokpiti (AMOLED)",
-        tr11: "Diğer tüm temel özellikler",
-        p1Badge: "%17 Tasarruf • En Avantajlı", p1Title: "Yıllık Pro", p1Note: "Aylık yaklaşık $1.67 • Yıllık faturalandırılır", p1Save: "$4 tasarruf (%17 avantaj)",
-        p1Desc: "Tüm yıl boyunca geniş AI koçluk hakları, Wear OS eşleştirme, sınırsız garaj bisikleti, sınırsız BLE sensör, telsiz, Gece Kokpiti ve Peloton araçları.",
-        p2Title: "3 Aylık Pro", p2Note: "Aylık $2.00 • 3 ayda bir faturalandırılır",
-        p2Desc: "Sezon boyu kesintisiz sürüş takibi, Wear OS senkronizasyonu ve tüm Pro özelliklere erişim.",
-        footerCopy: "© 2026 PedalTra — Tüm hakları saklıdır."
-      },
-      en: {
-        navFeatures: "Features",
-        navNew: "What's New",
-        navGallery: "Gallery",
-        navMessages: "Messaging",
-        navWear: "Wear OS",
-        navRoadmap: "Roadmap",
-        navCommunity: "Community",
-        navPro: "PedalTra Pro",
-        navCta: "Explore",
-        heroBadge: "MGKSoft • Android & Wear OS",
-        heroTitle: 'Every Ride Powered by <span class="highlight">AI, Sensors</span> & Smartwatch Sync',
-        heroDesc: "PedalTra brings together live GPS recording, 3-2-1 full-screen riding mode, 3D terrain flyover videos, virtual garage component wear tracking, BLE heart rate/cadence sensors, Gemini AI Coaching, peloton radio, and Wear OS in one app.",
-        heroCtaNew: "See New Features",
-        heroCta1: "Explore Features",
-        heroCta2: "Wear OS Mode",
-        metaMapBold: "OpenStreetMap", metaMap: "Free Maps",
-        metaLangBold: "9 Languages", metaLang: "Full Support",
-        metaBleBold: "BLE & Wear OS", metaBle: "Live Data",
-        meta3dBold: "3D Flyover", meta3d: "MP4 Video",
-        phoneHeader: "PedalTra • Garage",
-        phoneRideTitle: "Active Ride Summary",
-        phoneAiNote: "AI Coach: Great pace, maintenance status is up to date.",
-        phoneWearTitle: "Component Wear Tracking",
-        partChain: "Chain", partTire: "Outer Tire", partBrake: "Brake Pads",
-        phoneBle: "📡 BLE Sensor Connected",
-        phoneAnalyze: "✦ Analyze",
-        kpi1V: "9 Languages", kpi1L: "TR, EN, DE, FR, ES, IT, NL, PL, JA",
-        kpi2L: "6-Digit Quick Pairing",
-        kpi3L: "Live Heart Rate & Cadence",
-        kpi4L: "Queue & Auto-Sync",
-        kpi5V: "4 Themes", kpi5L: "Tarmac, Alpine, Gravel, Night",
-        kpi6L: "3D Terrain Flyover",
-        featBadge: "Cycling Ecosystem",
-        featTitle: "The Complete Cycling Ecosystem in One App",
-        featDesc: "Feed, Garage, Record, AI Coach, Goals, My Rides, Peloton, and Messages right at your fingertips.",
-        f1T: "Live GPS Ride Recording", f1D: "Uninterrupted background tracking with locked screen, OpenStreetMap routing, live speed, distance, and elevation analysis.",
-        f2T: "Virtual Garage & Maintenance", f2D: "Kilometer-based wear tracking for chain, tires, and brake pads with resets and service reminders.",
-        f3T: "BLE Sensor Support", f3D: "Add and manage 1 BLE sensor on Free or unlimited sensors on Pro for real-time heart rate and cadence data.",
-        f4T: "AI Coach (Powered by Gemini)", f4D: "Smart coaching tailored to your ride history, route suggestions, gear analysis, and bike photo verification.",
-        f5T: "Community, Fistbumps & Messaging", f5D: "Share routes on the feed, send fistbumps, and message mutual followers to organize rides.",
-        f6T: "Share Studio", f6D: "Share your ride performance on social media as 9:16 Stories or transparent PNG sticker overlays.",
-        f7T: "Offline Ride Mode", f7D: "GPS, speed, and heart rate stay safely queued on device during signal-free rides and sync automatically without duplicates.",
-        f8T: "GPX / FIT Import & Export", f8D: "Import .GPX and .FIT rides from other devices or platforms in one tap and export your routes cleanly.",
-        f9T: "Peloton Lobby & Live Radio", f9D: "Ride together with a planned blue route, live orange trail, gold leader pin, peloton drop alerts, and live voice radio rooms.",
-        tagAdded: "ADDED", tag4Themes: "4 THEMES", tagGps: "GPS FILTER", tagQuick: "QUICK ACTIONS",
-        newBadge: "✨ New & Advanced Capabilities",
-        newTitle: "Even More Built Into PedalTra",
-        newDesc: "Recently completed full-screen countdown recording, 3D route flyover video, Night Cockpit, smart GPS gap recovery, and Pro field tools.",
-        cdBadge: "⏱️ NEW • Tested & Built",
-        cdTitle: "3 → 2 → 1 → Go! Countdown & Auto Full-Screen Ride Mode",
-        cdDesc: "Tapping Start launches a dark glassmorphism 3 → 2 → 1 → Go! countdown with a circular progress ring. The bottom navigation bar slides down smoothly so the map fills the screen edge-to-edge.",
-        cdL1: "Background GPS warm-up and Cancel button to return to idle with zero recorded data",
-        cdL2: "Bottom navigation smoothly returns on manual pause or when finishing a ride",
-        cdL3: "During auto-pause the bar stays hidden to prevent distracting screen jumps",
-        cdL4: "Manual resume jumps straight back into full-screen recording with no countdown",
-        cdL5: "9-language support, Wake Lock screen-on mode, and double-tap protection",
-        simStart: "▶ Start (3-2-1)", simPause: "⏸ Manual Pause", simAutoPause: "🟡 Auto-Pause",
-        simResume: "↻ Resume", simStop: "■ Finish", simCancel: "Cancel",
-        simTimeLbl: "Time", sbFeed: "Feed", sbGarage: "Garage", sbRecord: "● Record", sbCoach: "AI Coach", sbGoals: "Goals",
-        simHint: "Live interactive preview — tap buttons to test the bottom bar transition.",
-        simGo: "Go!",
-        simStIdle: "READY", simStCount: "COUNTDOWN", simStRec: "● RECORDING", simStManPause: "PAUSED", simStAutoPause: "AUTO-PAUSED",
-        b1T: "3D Terrain Flyover Animation", b1D: "Cinematic 3D route replay powered by MapLibre GL JS, AWS Terrarium elevation data, and Esri satellite imagery with full-screen preview and MP4 export.",
-        b2T: "Night Cockpit (AMOLED Mode)", b2D: "True black (#000000) AMOLED display with oversized JetBrains Mono telemetry and battery-friendly 48% auto-brightness for night rides.",
-        b3T: "4 Color Themes & 4 Map Layers", b3D: "Personalize with Tarmac Lime, Alpine Light, Gravel Ember, and Night Cyan, and switch between OSM, CyclOSM, OpenTopoMap, and Esri Satellite.",
-        b4T: "Blind-Spot & Tunnel GPS Recovery", b4D: "Keeps route continuity through tunnels and signal gaps while filtering impossible GPS spikes over 100 km/h.",
-        b5T: "Lock-Screen Notification Controls", b5D: "Pause/Resume, mark Laps, and add quick voice or text notes (RemoteInput) straight from the notification shade.",
-        b6T: "Wind Radar & Smart Auto-Clip", b6D: "Plan pace strategy using wind direction and speed, and capture highlight moments automatically with motion-aware Auto-Clip.",
-        galTitle: "PedalTra Screenshot Showcase", galDesc: "Tap any image to enlarge.",
-        g1T: "Live GPS & Map", g1D: "CyclOSM map, heart rate & radio",
-        g2T: "Virtual Garage & Maintenance", g2D: "Bike specs & wear tracking",
-        g3T: "AI Coach", g3D: "Smart training & maintenance coach",
-        g4T: "Messages", g4D: "Mutual follower chats",
-        g5T: "Goals & Trophies", g5D: "Challenges and statistics",
-        g6T: "Settings & Wear OS", g6D: "Theme, language & watch pairing",
-        msgBadge: "💬 Community • Mutual Follow",
-        msgTitle: "Direct Messaging Between Mutual Followers",
-        msgDesc: "Connect safely and quickly only with cyclists you mutually follow. Start a new chat in one tap, swap route tips, and plan weekend rides right inside PedalTra.",
-        msgP1: "Mutual Follow Safety", msgP2: "Instant New Chat", msgP3: "Live Message History", msgP4: "Ride Planning",
-        msgPhoneTitle: "PedalTra • Messages", msgOnline: "● Online", msgStart: "Start a new chat",
-        msgT1: "Just now", msgC1: "Heading out on the coastal route Sunday morning?", msgC2: "You: Sharing the GPX route shortly.", msgT3: "Yesterday", msgC3: "What tire pressure did you run?",
-        wearBadge: "⌚ Wear OS • PRO Feature",
-        wearTitle: "Live Ride Assistant on Your Wrist",
-        wearDesc: "Pair your watch with a 6-digit code without taking your phone out. Select your garage bike right on your wrist and control rides with high-contrast themes. Offline rides stay safely queued.",
-        ws1: "1. Start", ws2: "2. Select Bike", ws3: "3. 3-2-1 Countdown", ws4: "4. Auto-Sync",
-        wp1: "Live Speed (km/h)", wp2: "Live Heart Rate (BPM)", wp3: "BLE HR Broadcast", wp4: "GPS Accuracy Lock", wp5: "Auto-Lap & Pause", wp6: "Ambient Mode & Offline Queue",
-        watchSynced: "✓ Ride synced",
-        rmBadge: "🚀 Roadmap • In Development", rmTitle: "Coming Soon to PedalTra",
-        rmDesc: "Modules actively planned and in progress as part of our multi-platform and community vision.",
-        soonPill: "Coming Soon", devPill: "In Development",
-        rm1D: "Discover active riders worldwide with clustered anonymous pins, 24-hour trails, privacy fuzzing, and daily/weekly/monthly community distance badges.",
-        rm2T: "Advanced Auto-Pause",
-        rm2D: "Automatic pause below 3.0 km/h, ~3.8 km/h hysteresis resume threshold, GPS pre-resume buffer for zero route loss, and strict manual vs auto pause separation.",
-        rm3T: "iOS, iPadOS & watchOS",
-        rm3D: "iPhone, iPad (split navigation), and Apple Watch (HKWorkoutSession & live heart rate bridge) sharing the same database and cross-platform Pro access.",
-        igTitle: "Follow the Journey",
-        igDesc: "Join us on Instagram for fresh routes, feature updates, 3D flyover clips, and PedalTra community stories.",
-        igCta: "Follow on Instagram ↗",
-        proTitle: "PedalTra Free & Pro Comparison",
-        proDesc: "Subscriptions sync securely from one place. Switch plans anytime.",
-        freeNote: "Core features including GPS recording, 3-2-1 full-screen mode, maps, GPX/FIT export, feed, messaging, goals, and gear tracking stay unlimited on Free.",
-        thFeat: "Feature", offVal: "Off", onVal: "On", unlVal: "Unlimited",
-        tr1: "AI ride analysis", tr1F: "1 / day", tr1P: "5 / day",
-        tr2: "AI coach questions", tr2F: "5 / mo", tr2P: "15 / day",
-        tr3: "Trend & route insights",
-        tr4: "Garage bikes", tr4F: "1 bike",
-        tr5: "BLE sensor support", tr5F: "1 sensor",
-        tr6: "Wear OS watch pairing",
-        tr7: "Group Ride Radio",
-        tr8: "Wind Radar & Auto-Clip",
-        tr9: "Peloton Lobby & Drop Alert",
-        tr10: "Night Cockpit (AMOLED)",
-        tr11: "All other core features",
-        p1Badge: "Save 17% • Best Value", p1Title: "Annual Pro", p1Note: "Approx. $1.67 / month • Billed annually", p1Save: "Save $4 (17% off)",
-        p1Desc: "Full-year access to expanded AI coaching, Wear OS pairing, unlimited bikes, unlimited BLE sensors, radio, Night Cockpit, and Peloton tools.",
-        p2Title: "Quarterly Pro", p2Note: "$2.00 / month • Billed every 3 months",
-        p2Desc: "Continuous seasonal ride tracking, Wear OS sync, and full access to all Pro features.",
-        footerCopy: "© 2026 PedalTra — All rights reserved."
-      }
-    };
-
-    let currentLang = "tr";
-
-    function applyLang(lang) {
-      currentLang = lang;
-      document.documentElement.lang = lang;
-      const dict = I18N[lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key] !== undefined) el.textContent = dict[key];
-      });
-      document.querySelectorAll("[data-i18n-html]").forEach(el => {
-        const key = el.getAttribute("data-i18n-html");
-        if (dict[key] !== undefined) el.innerHTML = dict[key];
-      });
-      document.querySelectorAll(".lang-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.lang === lang);
-      });
-      updateSimBadgeText();
-    }
-
-    document.querySelectorAll(".lang-btn").forEach(btn => {
-      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
-    });
-
-    // Mobile Menu
-    const mobileToggle = document.getElementById("mobileToggle");
-    const mobileDrawer = document.getElementById("mobileDrawer");
-    mobileToggle.addEventListener("click", () => {
-      mobileDrawer.classList.toggle("open");
-    });
-    mobileDrawer.querySelectorAll("a").forEach(a => {
-      a.addEventListener("click", () => mobileDrawer.classList.remove("open"));
-    });
-
-    // Theme Swatches
-    const themeBox = document.getElementById("themePreviewBox");
-    const themeLabel = document.getElementById("themePreviewLabel");
-    document.querySelectorAll(".swatch-btn").forEach(sw => {
-      sw.addEventListener("click", () => {
-        document.querySelectorAll(".swatch-btn").forEach(s => s.classList.remove("active"));
-        sw.classList.add("active");
-        const accent = sw.dataset.themeAccent;
-        const bg = sw.dataset.themeBg;
-        themeBox.style.setProperty("--theme-preview-accent", accent);
-        themeBox.style.setProperty("--theme-preview-bg", bg);
-        themeBox.style.borderColor = accent + "66";
-        themeLabel.textContent = sw.dataset.themeName;
-      });
-    });
-
-    // Interactive 3-2-1 Countdown & Full-Screen Simulator
-    const simStateBadge = document.getElementById("simStateBadge");
-    const simBottomNav = document.getElementById("simBottomNav");
-    const simStats = document.getElementById("simStats");
-    const simOverlay = document.getElementById("simOverlay");
-    const simRingNum = document.getElementById("simRingNum");
-    const simProgressArc = document.getElementById("simProgressArc");
-    const simSpeed = document.getElementById("simSpeed");
-    const simTime = document.getElementById("simTime");
-    const simDist = document.getElementById("simDist");
-
-    const CIRC = 351.86;
-    let simState = "IDLE";
-    let countdownTimer = null;
-    let rideTimer = null;
-    let sec = 0;
-    let dist = 0;
-    let lastClick = 0;
-
-    function canTap() {
-      const now = Date.now();
-      if (now - lastClick < 220) return false;
-      lastClick = now;
-      return true;
-    }
-
-    function updateSimBadgeText() {
-      const d = I18N[currentLang];
-      simStateBadge.className = "sim-pill";
-      if (simState === "IDLE") simStateBadge.textContent = d.simStIdle;
-      else if (simState === "COUNTDOWN") simStateBadge.textContent = d.simStCount;
-      else if (simState === "RECORDING") {
-        simStateBadge.textContent = d.simStRec;
-        simStateBadge.classList.add("recording");
-      } else if (simState === "MANUAL_PAUSED") simStateBadge.textContent = d.simStManPause;
-      else if (simState === "AUTO_PAUSED") {
-        simStateBadge.textContent = d.simStAutoPause;
-        simStateBadge.classList.add("auto-paused");
-      }
-    }
-
-    function setNavHidden(hidden) {
-      simBottomNav.classList.toggle("hidden", hidden);
-      simStats.classList.toggle("nav-hidden", hidden);
-    }
-
-    function stopRideLoop() {
-      if (rideTimer) { clearInterval(rideTimer); rideTimer = null; }
-    }
-    function stopCountdownLoop() {
-      if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
-    }
-
-    function formatMMSS(s) {
-      const m = String(Math.floor(s / 60)).padStart(2, "0");
-      const r = String(s % 60).padStart(2, "0");
-      return `${m}:${r}`;
-    }
-
-    function startRideLoop() {
-      stopRideLoop();
-      simSpeed.textContent = "24.8";
-      rideTimer = setInterval(() => {
-        if (simState !== "RECORDING") return;
-        sec += 1;
-        dist += 0.007;
-        simTime.textContent = formatMMSS(sec);
-        simDist.textContent = dist.toFixed(2);
-      }, 1000);
-    }
-
-    document.getElementById("simStartBtn").addEventListener("click", () => {
-      if (!canTap()) return;
-      stopRideLoop(); stopCountdownLoop();
-      simState = "COUNTDOWN";
-      sec = 0; dist = 0;
-      simTime.textContent = "00:00"; simDist.textContent = "0.0"; simSpeed.textContent = "0.0";
-      setNavHidden(true);
-      updateSimBadgeText();
-      simOverlay.classList.add("visible");
-      simRingNum.classList.remove("go");
-
-      const steps = [3, 2, 1];
-      let idx = 0;
-      const tick = () => {
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header>
+<div class="container">
+<div class="nav">
+<a href="#" class="brand">
+<img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" />
+<div>Pedal<span>Tra</span></div>
+</a>
+<nav class="nav-links" aria-label="Ana menü">
+<a href="#ozellikler" data-i18n="navFeatures">Özellikler</a>
+<a href="#yeni-ozellikler" data-i18n="navNew">Yenilikler</a>
+<a href="#gorseller" data-i18n="navGallery">Görseller</a>
+<a href="#mesajlasma" data-i18n="navMessages">Mesajlaşma</a>
+<a href="#wear-os" data-i18n="navWear">Wear OS</a>
+<a href="#topluluk" data-i18n="navCommunity">Topluluk</a>
+<a href="#pro" data-i18n="navPro">PedalTra Pro</a>
+</nav>
+<div class="nav-actions">
+<div class="lang-switch" role="group" aria-label="Language switcher">
+<button type="button" class="lang-btn active" data-lang="tr">TR</button>
+<button type="button" class="lang-btn" data-lang="en">EN</button>
+</div>
+<a href="#pro" class="btn btn-primary btn-sm" data-i18n="navCta">Keşfet</a>
+<button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Menü">☰</button>
+</div>
+</div>
+<nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobil menü">
+<a href="#ozellikler" data-i18n="navFeatures">Özellikler</a>
+<a href="#yeni-ozellikler" data-i18n="navNew">Yenilikler</a>
+<a href="#gorseller" data-i18n="navGallery">Görseller</a>
+<a href="#mesajlasma" data-i18n="navMessages">Mesajlaşma</a>
+<a href="#wear-os" data-i18n="navWear">Wear OS</a>
+<a href="#yol-haritasi" data-i18n="navRoadmap">Yol Haritası</a>
+<a href="#topluluk" data-i18n="navCommunity">Topluluk</a>
+<a href="#pro" data-i18n="navPro">PedalTra Pro</a>
+</nav>
+</div>
+</header>
+
+<main class="container">
+<section class="hero">
+<div>
+<div class="hero-emblem-wrap">
+<div class="hero-emblem-ring"><img src="assets/pedaltra-emblem.gif" alt="PedalTra animated emblem" /></div>
+<div class="badge" style="margin-bottom:0;"><span class="dot-pulse"></span><span data-i18n="heroBadge">MGKSoft • Android &amp; Wear OS</span></div>
+</div>
+<h1 data-i18n-html="heroTitle">Her Pedalda <span class="highlight">Yapay Zeka, Sensör</span> ve Saat Ekosistemi</h1>
+<p data-i18n="heroDesc">PedalTra; canlı GPS sürüş kaydı, 3-2-1 tam ekran modu, 3D arazi uçuş animasyonu, sanal garaj parça aşınma takibi, BLE nabız/kadans sensör desteği, Gemini destekli AI Koç, peloton telsizi ve Wear OS akıllı saat deneyimini tek çatı altında birleştirir.</p>
+<div class="hero-actions">
+<a href="#yeni-ozellikler" class="btn btn-primary" data-i18n="heroCtaNew">Yeni Özellikleri Gör</a>
+<a href="#ozellikler" class="btn btn-outline" data-i18n="heroCta1">Özellikleri İncele</a>
+<a href="#wear-os" class="btn btn-outline" data-i18n="heroCta2">Wear OS Modu</a>
+</div>
+<div class="hero-meta">
+<div>🗺️ <strong data-i18n="metaMapBold">Çok Katmanlı</strong> <span data-i18n="metaMap">Harita Gösterimi</span></div>
+<div>🌍 <strong data-i18n="metaLangBold">9 Dil</strong> <span data-i18n="metaLang">Tam Destek</span></div>
+<div>⌚ <strong data-i18n="metaBleBold">BLE &amp; Wear OS</strong> <span data-i18n="metaBle">Canlı Veri</span></div>
+<div>🎬 <strong data-i18n="meta3dBold">3D Flyover</strong> <span data-i18n="meta3d">MP4 Video</span></div>
+</div>
+</div>
+<div class="phone-wrap">
+<div class="phone-glow"></div>
+<div class="phone" aria-label="PedalTra Sanal Garaj Önizlemesi">
+<div class="phone-notch"></div>
+<div class="phone-top"><span data-i18n="phoneHeader">PedalTra • Garaj</span><span style="color:var(--accent);font-family:var(--font-mono);font-weight:700;">95.3 km</span></div>
+<div class="metric-card">
+<h4 data-i18n="phoneRideTitle">Aktif Sürüş Özeti</h4>
+<div class="metric-big">10.3 km</div>
+<div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;" data-i18n="phoneAiNote">AI Koç: Harika tempo, bakım durumunuz güncel.</div>
+</div>
+<div class="metric-card">
+<h4 data-i18n="phoneWearTitle">Ekipman Aşınma Takibi</h4>
+<div class="bar-row"><div class="bar-label"><span data-i18n="partChain">Zincir</span><span>1.420 / 2.200 km</span></div><div class="bar"><span style="width:65%;"></span></div></div>
+<div class="bar-row"><div class="bar-label"><span data-i18n="partTire">Dış Lastik</span><span>2.180 / 3.200 km</span></div><div class="bar"><span style="width:68%;"></span></div></div>
+<div class="bar-row"><div class="bar-label"><span data-i18n="partBrake">Fren Balatası</span><span>2.940 / 3.500 km</span></div><div class="bar"><span class="warn" style="width:84%;"></span></div></div>
+</div>
+<div class="phone-footer-row">
+<span style="color:var(--emerald);font-weight:600;" data-i18n="phoneBle">📡 BLE Sensör Bağlı</span>
+<span style="color:var(--accent);font-weight:700;" data-i18n="phoneAnalyze">✦ Analiz Et</span>
+</div>
+</div>
+</div>
+</section>
+
+<div class="kpi-strip reveal">
+<div class="kpi-card"><div class="kpi-val" data-i18n="kpi1V">9 Dil</div><div class="kpi-label" data-i18n="kpi1L">TR, EN, DE, FR, ES, IT, NL, PL, JA</div></div>
+<div class="kpi-card"><div class="kpi-val">Wear OS</div><div class="kpi-label" data-i18n="kpi2L">6 Haneli Kolay Eşleştirme</div></div>
+<div class="kpi-card"><div class="kpi-val">BLE</div><div class="kpi-label" data-i18n="kpi3L">Canlı Nabız &amp; Kadans</div></div>
+<div class="kpi-card"><div class="kpi-val">Offline</div><div class="kpi-label" data-i18n="kpi4L">Kuyruk &amp; Otomatik Sync</div></div>
+<div class="kpi-card"><div class="kpi-val" data-i18n="kpi5V">4 Tema</div><div class="kpi-label" data-i18n="kpi5L">Tarmac, Alpine, Gravel, Night</div></div>
+<div class="kpi-card"><div class="kpi-val">3D + MP4</div><div class="kpi-label" data-i18n="kpi6L">Arazi Uçuş Animasyonu</div></div>
+</div>
+
+<section id="ozellikler">
+<div class="section-head reveal">
+<div class="badge" data-i18n="featBadge">Bisiklet Ekosistemi</div>
+<h2 data-i18n="featTitle">Tek Uygulamada Tüm Bisiklet Ekosistemi</h2>
+<p data-i18n="featDesc">Akış, Garaj, Kaydet, AI Koç, Hedefler, Sürüşlerim, Peloton ve Mesajlar deneyimi tek bakışta elinizin altında.</p>
+</div>
+<div class="grid-3">
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">📍</div><span class="tag-mini free">FREE</span></div><h3 data-i18n="f1T">Canlı GPS Sürüş Kaydı</h3><p data-i18n="f1D">Ekran kilitliyken kesintisiz arka plan konum takibi, çok katmanlı harita gösterimi, anlık hız, mesafe ve tırmanış analizi.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">🛠️</div><span class="tag-mini free">FREE</span></div><h3 data-i18n="f2T">Sanal Garaj &amp; Bakım</h3><p data-i18n="f2D">Zincir, lastik ve fren balatası gibi parçaların kilometre bazlı aşınma takibi, sıfırlama ve bakım zamanı uyarıları.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">📡</div><span class="tag-mini">FREE / PRO</span></div><h3 data-i18n="f3T">BLE Sensör Desteği</h3><p data-i18n="f3D">Ücretsiz planda 1 adet, Pro planda sınırsız BLE sensör ekleyip düzenleyerek canlı nabız ve kadans verilerinizi anlık kaydedin.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">✨</div><span class="tag-mini">GEMINI AI</span></div><h3 data-i18n="f4T">AI Koç (Gemini Destekli)</h3><p data-i18n="f4D">Sürüş geçmişinize göre akıllı koçluk, rota önerisi, ekipman analizi ve bisiklet fotoğrafı doğrulama özellikleri.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">💬</div><span class="tag-mini free">FREE</span></div><h3 data-i18n="f5T">Topluluk, Fistbump &amp; Mesajlar</h3><p data-i18n="f5D">Rotalarınızı topluluk akışında paylaşın, fistbump ile destek verin ve karşılıklı takipleştiğiniz bisikletçilerle mesajlaşın.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">📱</div><span class="tag-mini free">FREE</span></div><h3 data-i18n="f6T">Paylaşım Stüdyosu</h3><p data-i18n="f6D">Sürüş sonrasında 9:16 Hikaye formatında ve şeffaf etiket PNG çıktılarıyla performansınızı sosyal medyada paylaşın.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">📶</div><span class="tag-mini free">OFFLINE</span></div><h3 data-i18n="f7T">Çevrimdışı (Offline) Sürüş Modu</h3><p data-i18n="f7D">İnternetin çekmediği dağlık veya kırsal rotalarda GPS, hız ve nabız verileri cihazda saklanır; bağlantı geldiğinde çift kayıt olmadan otomatik eşitlenir.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box emerald">📂</div><span class="tag-mini new" data-i18n="tagAdded">EKLENDİ</span></div><h3 data-i18n="f8T">GPX / FIT İçe &amp; Dışa Aktarma</h3><p data-i18n="f8D">Farklı cihaz veya platformlardaki .GPX ve .FIT dosyalarını tek dokunuşla içeri aktarın; kendi rotalarınızı kayıpsız dışa aktarın.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box orange">📻</div><span class="tag-mini pro">PRO</span></div><h3 data-i18n="f9T">Peloton Lobisi &amp; Canlı Telsiz</h3><p data-i18n="f9D">Planlanan mavi rota, canlı turuncu iz ve altın lider piniyle grup sürüşlerini yönetin; peloton kopma alarmı ve grup içi canlı telsiz odalarıyla iletişimde kalın.</p></article>
+</div>
+</section>
+
+<section id="yeni-ozellikler">
+<div class="section-head reveal">
+<div class="badge badge-new" data-i18n="newBadge">✨ Yeni Eklenen &amp; İleri Özellikler</div>
+<h2 data-i18n="newTitle">Sitede Olmayan, PedalTra'da Hazır Güçlü Yetenekler</h2>
+<p data-i18n="newDesc">Tam ekran sürüş akışı, PedalTra World canlı haritası, gelişmiş otomatik duraklatma, 3D rota uçuş videosu, Gece Kokpiti ve Pro saha araçları.</p>
+</div>
+
+<div class="countdown-showcase reveal">
+<div>
+<div class="badge badge-new" style="margin-bottom:14px;" data-i18n="cdBadge">⏱️ YENİ • Test Edildi &amp; Hazır</div>
+<h3 data-i18n="cdTitle">3 → 2 → 1 → Başla! Geri Sayım &amp; Otomatik Tam Ekran Sürüş Modu</h3>
+<p style="color:var(--text-muted);font-size:0.95rem;" data-i18n="cdDesc">Başlat’a dokunduğunuz anda koyu cam (glassmorphism) tasarımlı, dairesel ilerleme halkalı 3 → 2 → 1 → Başla! geri sayımı açılır. Alt menü barı akıcı biçimde aşağı kayıp gizlenir ve harita ekranın en altına kadar boşluksuz uzanır.</p>
+<ul class="check-list">
+<li><span class="ck">✓</span><span data-i18n="cdL1">Arka planda GPS ön-ısınma ve geri sayım sırasında "İptal" ile sıfır kayıtla başlangıca dönüş</span></li>
+<li><span class="ck">✓</span><span data-i18n="cdL2">Manuel duraklatma veya sürüş bitiminde alt menü barı akıcı biçimde geri gelir</span></li>
+<li><span class="ck">✓</span><span data-i18n="cdL3">Otomatik duraklatmada ekran zıplamaz; alt bar gizli kalmaya devam eder</span></li>
+<li><span class="ck">✓</span><span data-i18n="cdL4">Manuel devamda geri sayım olmadan doğrudan tam ekran kayda dönülür</span></li>
+<li><span class="ck">✓</span><span data-i18n="cdL5">9 dil desteği, ekran açık tutma (Wake Lock) ve çift tıklama korumalı butonlar</span></li>
+</ul>
+<div class="sim-controls" style="justify-content:flex-start;">
+<button type="button" class="sim-btn primary" id="simStartBtn" data-i18n="simStart">▶ Başlat (3-2-1)</button>
+<button type="button" class="sim-btn" id="simPauseBtn" data-i18n="simPause">⏸ Manuel Duraklat</button>
+<button type="button" class="sim-btn warn" id="simAutoPauseBtn" data-i18n="simAutoPause">🟡 Oto-Duraklat</button>
+<button type="button" class="sim-btn" id="simResumeBtn" data-i18n="simResume">↻ Devam Et</button>
+<button type="button" class="sim-btn" id="simStopBtn" data-i18n="simStop">■ Bitir</button>
+</div>
+</div>
+<div>
+<div class="sim-phone-shell" aria-label="3-2-1 Tam Ekran Simülatörü">
+<div class="sim-map-bg"></div>
+<svg class="sim-route-svg" viewBox="0 0 260 410" fill="none">
+<path d="M22 330 C60 280, 95 250, 118 210 C145 162, 165 130, 212 88" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" opacity="0.28"/>
+<path d="M22 330 C60 280, 95 250, 118 210 C134 182, 146 164, 158 148" stroke="#c6ff00" stroke-width="4" stroke-linecap="round"/>
+<circle cx="158" cy="148" r="7" fill="#c6ff00"/>
+<circle cx="158" cy="148" r="14" stroke="#c6ff00" stroke-width="2" opacity="0.4"/>
+</svg>
+<div class="sim-hud-top"><span class="sim-pill" id="simStateBadge">HAZIR</span><span class="sim-pill">GPS ±3m</span></div>
+<div class="sim-stats-float" id="simStats">
+<div><div class="sim-stat-val" id="simSpeed">0.0</div><div class="sim-stat-lbl">km/s</div></div>
+<div><div class="sim-stat-val" id="simTime">00:00</div><div class="sim-stat-lbl" data-i18n="simTimeLbl">Süre</div></div>
+<div><div class="sim-stat-val" id="simDist">0.0</div><div class="sim-stat-lbl">km</div></div>
+</div>
+<div class="sim-bottom-nav" id="simBottomNav">
+<div data-i18n="sbFeed">Akış</div>
+<div data-i18n="sbGarage">Garaj</div>
+<div class="nav-active" data-i18n="sbRecord">● Kaydet</div>
+<div data-i18n="sbCoach">AI Koç</div>
+<div data-i18n="sbGoals">Hedef</div>
+</div>
+<div class="sim-countdown-overlay" id="simOverlay">
+<div class="ring-wrap">
+<svg width="128" height="128" viewBox="0 0 128 128">
+<circle cx="64" cy="64" r="56" stroke="rgba(255,255,255,0.14)" stroke-width="7" fill="none"/>
+<circle id="simProgressArc" cx="64" cy="64" r="56" stroke="#c6ff00" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="351.86" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.85s linear;"/>
+</svg>
+<div class="ring-num" id="simRingNum">3</div>
+</div>
+<button type="button" class="sim-btn" id="simCancelBtn" data-i18n="simCancel">İptal</button>
+</div>
+</div>
+<div style="text-align:center;font-size:0.75rem;color:var(--text-dim);margin-top:10px;" data-i18n="simHint">Canlı önizleme — butonlara dokunarak alt menü geçişini test edin.</div>
+</div>
+</div>
+
+<div class="bento-grid">
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">🏔️</div><span class="tag-mini new">3D / MP4</span></div><h3 data-i18n="b1T">3D Arazi Uçuş Animasyonu (Flyover)</h3><p data-i18n="b1D">MapLibre GL JS, AWS Terrarium 3D yükseklik verisi ve Esri uydu görüntüsüyle sinematik rota uçuşu, yükseklik grafiği, tam ekran önizleme ve MP4 video çıktısı.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box orange">🌙</div><span class="tag-mini pro">PRO</span></div><h3 data-i18n="b2T">Gece Kokpiti (AMOLED Modu)</h3><p data-i18n="b2D">Gece sürüşlerinde göz yormayan gerçek siyah (#000000) AMOLED zemin, dev JetBrains Mono telemetri rakamları ve pil dostu %48 otomatik parlaklık ayarı.</p></article>
+<article class="card reveal">
+<div class="card-top-row"><div class="icon-box lime">🎨</div><span class="tag-mini new" data-i18n="tag4Themes">4 TEMA</span></div>
+<h3 data-i18n="b3T">4 Renk Teması &amp; 4 Harita Katmanı</h3>
+<p data-i18n="b3D">Tarmac Lime, Alpine Light, Gravel Ember ve Night Cyan temalarıyla arayüzü özelleştirin; çok katmanlı harita gösterimiyle standart, bisiklet, topoğrafik ve uydu katmanları arasında geçin.</p>
+<div class="theme-preview-box" id="themePreviewBox">
+<span class="theme-preview-label" id="themePreviewLabel">TARMAC LIME</span>
+<div class="swatch-row">
+<button type="button" class="swatch-btn active" style="background:#c6ff00;color:#c6ff00;" data-theme-name="TARMAC LIME" data-theme-accent="#c6ff00" data-theme-bg="#0b1116" aria-label="Tarmac Lime"></button>
+<button type="button" class="swatch-btn" style="background:#e2e8f0;color:#e2e8f0;" data-theme-name="ALPINE LIGHT" data-theme-accent="#0284c7" data-theme-bg="#f1f5f9" aria-label="Alpine Light"></button>
+<button type="button" class="swatch-btn" style="background:#ff7a00;color:#ff7a00;" data-theme-name="GRAVEL EMBER" data-theme-accent="#ff7a00" data-theme-bg="#1a110a" aria-label="Gravel Ember"></button>
+<button type="button" class="swatch-btn" style="background:#22d3ee;color:#22d3ee;" data-theme-name="NIGHT CYAN" data-theme-accent="#22d3ee" data-theme-bg="#06101e" aria-label="Night Cyan"></button>
+</div>
+</div>
+</article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">🛡️</div><span class="tag-mini new" data-i18n="tagGps">GPS FİLTRE</span></div><h3 data-i18n="b4T">Kör Nokta &amp; Tünel Rota Tamamlama</h3><p data-i18n="b4D">Tünel ve sinyal kesintilerinde rota bütünlüğünü korur; 100 km/sa üstü imkansız GPS sıçramalarını otomatik temizler.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box">🔔</div><span class="tag-mini new" data-i18n="tagQuick">HIZLI AKSİYON</span></div><h3 data-i18n="b5T">Kilit Ekranı Bildirim Kontrolleri</h3><p data-i18n="b5D">Telefon kilidini açmadan bildirim panelinden Duraklat / Devam Et, Tur (Lap) işaretleme ve sesli veya yazılı hızlı sürüş notu ekleme.</p></article>
+<article class="card reveal"><div class="card-top-row"><div class="icon-box orange">🌬️</div><span class="tag-mini pro">PRO</span></div><h3 data-i18n="b6T">Rüzgar Radarı &amp; Akıllı Oto-Klip</h3><p data-i18n="b6D">Rüzgar yönü ve şiddetine göre tempo stratejinizi planlayın; hareket/ivme algılama destekli Oto-Klip ile öne çıkan sürüş anlarını otomatik yakalayın.</p></article>
+</div>
+
+<div class="active-duo-grid">
+<article class="card active-feature-card reveal">
+<div class="card-top-row" style="margin-bottom:0;"><div class="icon-box emerald">🌍</div><span class="tag-mini free" data-i18n="tagActive">● AKTİF</span></div>
+<div class="world-radar" aria-hidden="true">
+<span class="radar-pin" style="top:30%;left:48%;"></span>
+<span class="radar-pin" style="top:38%;left:24%;animation-delay:0.4s;"></span>
+<span class="radar-pin" style="top:46%;left:70%;animation-delay:0.9s;"></span>
+<span class="radar-pin past" style="top:24%;left:62%;"></span>
+<span class="radar-pin past" style="top:54%;left:38%;"></span>
+<span class="radar-pin past" style="top:36%;left:82%;"></span>
+<span class="radar-pin past" style="top:58%;left:16%;"></span>
+<div class="radar-legend">
+<span><i class="lg-dot"></i><em style="font-style:normal;" data-i18n="radarLive">Canlı Sürücüler</em></span>
+<span><i class="lg-dot amber"></i><em style="font-style:normal;" data-i18n="radar24h">Son 24 Saat</em></span>
+</div>
+</div>
+<div>
+<h3 data-i18n="w1T">PedalTra World</h3>
+<p data-i18n="w1D">Canlı dünya haritasında aktif sürücüleri anonim pinler ve pin kümeleme ile görün; son 24 saat izleri, konum gizliliği yuvarlaması ve günlük/haftalık/aylık toplam km rozetlerini takip edin.</p>
+</div>
+</article>
+
+<article class="card active-feature-card reveal">
+<div class="card-top-row" style="margin-bottom:0;"><div class="icon-box emerald">⏸️</div><span class="tag-mini free" data-i18n="tagActive">● AKTİF</span></div>
+<div class="ap-metrics-strip">
+<div class="ap-metric-tile"><div class="ap-metric-val">3.0 km/sa</div><div class="ap-metric-lbl" data-i18n="apM1">Duraklatma Eşiği</div></div>
+<div class="ap-metric-tile"><div class="ap-metric-val">~3.8 km/sa</div><div class="ap-metric-lbl" data-i18n="apM2">Devam Eşiği</div></div>
+<div class="ap-metric-tile"><div class="ap-metric-val" data-i18n="apM3V">Kesintisiz</div><div class="ap-metric-lbl" data-i18n="apM3">Rota Koruması</div></div>
+</div>
+<div>
+<h3 data-i18n="ap1T">Gelişmiş Otomatik Duraklatma (Auto-Pause)</h3>
+<p data-i18n="ap1D">3.0 km/sa hız eşiği altında otomatik duraklatma, yaklaşık 3.8 km/sa devam eşiği, GPS ön-tamponu ile kesintisiz rota koruması ve manuel/otomatik duraklatma ayrımı.</p>
+</div>
+</article>
+</div>
+</section>
+
+<section id="gorseller">
+<div class="section-head reveal">
+<h2 data-i18n="galTitle">PedalTra Görsel Vitrini</h2>
+<p data-i18n="galDesc">Büyütmek için herhangi bir görsele dokunun.</p>
+</div>
+<div class="gallery-grid">
+<figure class="shot-card reveal" data-caption-tr="Canlı GPS & Harita — Çok katmanlı harita, nabız ve telsiz" data-caption-en="Live GPS & Map — Multi-layer map, heart rate & radio">
+<div class="shot-frame"><img src="assets/screen-ride.jpg" alt="Canlı GPS Sürüş Ekranı" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g1T">Canlı GPS &amp; Harita</h4><p data-i18n="g1D">Çok katmanlı harita, nabız ve telsiz</p></figcaption>
+</figure>
+<figure class="shot-card reveal" data-caption-tr="Sanal Garaj & Bakım — Bisiklet detayları ve aşınma takibi" data-caption-en="Virtual Garage & Maintenance — Bike specs & wear tracking">
+<div class="shot-frame"><img src="assets/screen-garage.jpg" alt="Sanal Garaj Silverado" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g2T">Sanal Garaj &amp; Bakım</h4><p data-i18n="g2D">Bisiklet detayları ve aşınma takibi</p></figcaption>
+</figure>
+<figure class="shot-card reveal" data-caption-tr="AI Koç — Akıllı antrenman ve bakım koçu" data-caption-en="AI Coach — Smart training & maintenance coach">
+<div class="shot-frame"><img src="assets/screen-ai.jpg" alt="PedalTra AI Koç" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g3T">AI Koç</h4><p data-i18n="g3D">Akıllı antrenman ve bakım koçu</p></figcaption>
+</figure>
+<figure class="shot-card reveal" data-caption-tr="Mesajlar — Karşılıklı takipçi sohbetleri" data-caption-en="Messages — Mutual follower chats">
+<div class="shot-frame"><img src="assets/screen-messages.jpg" alt="PedalTra Mesajlar" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g4T">Mesajlar</h4><p data-i18n="g4D">Karşılıklı takipçi sohbetleri</p></figcaption>
+</figure>
+<figure class="shot-card reveal" data-caption-tr="Hedefler & Kupalar — Meydan okumalar ve istatistikler" data-caption-en="Goals & Trophies — Challenges and statistics">
+<div class="shot-frame"><img src="assets/screen-goals.jpg" alt="Hedefler ve Kupalar" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g5T">Hedefler &amp; Kupalar</h4><p data-i18n="g5D">Meydan okumalar ve istatistikler</p></figcaption>
+</figure>
+<figure class="shot-card reveal" data-caption-tr="Ayarlar & Wear OS — Tema, dil ve saat eşleştirme" data-caption-en="Settings & Wear OS — Theme, language & watch pairing">
+<div class="shot-frame"><img src="assets/screen-settings.jpg" alt="Uygulama Ayarları ve Wear OS" loading="lazy" /></div>
+<figcaption class="shot-meta"><h4 data-i18n="g6T">Ayarlar &amp; Wear OS</h4><p data-i18n="g6D">Tema, dil ve saat eşleştirme</p></figcaption>
+</figure>
+</div>
+</section>
+
+<section id="mesajlasma">
+<div class="msg-section reveal">
+<div>
+<div class="badge" data-i18n="msgBadge">💬 Topluluk • Karşılıklı Takip</div>
+<h2 style="font-family:var(--font-display);font-size:clamp(1.6rem,2.8vw,2.15rem);margin-bottom:12px;" data-i18n="msgTitle">Takipçiler Arasında Karşılıklı Mesajlaşma</h2>
+<p style="color:var(--text-muted);" data-i18n="msgDesc">PedalTra’nın dahili Mesajlar deneyimiyle yalnızca karşılıklı takipleştiğiniz bisiklet dostlarınızla güvenli ve hızlı şekilde iletişim kurun. Tek dokunuşla yeni sohbet başlatın, rota önerileri paylaşın ve hafta sonu sürüşlerinizi uygulama dışına çıkmadan organize edin.</p>
+<div class="pill-list">
+<span class="pill" data-i18n="msgP1">Karşılıklı Takip Güvencesi</span>
+<span class="pill" data-i18n="msgP2">Yeni Sohbet Başlatma</span>
+<span class="pill" data-i18n="msgP3">Anlık Mesaj Geçmişi</span>
+<span class="pill" data-i18n="msgP4">Sürüş Planlama</span>
+</div>
+</div>
+<div class="phone-wrap">
+<div class="phone-glow"></div>
+<div class="phone" aria-label="PedalTra Mesajlar Ekranı Önizlemesi">
+<div class="phone-notch"></div>
+<div class="phone-top"><span data-i18n="msgPhoneTitle">PedalTra • Mesajlar</span><span style="color:var(--emerald);font-weight:700;" data-i18n="msgOnline">● Çevrimiçi</span></div>
+<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;font-weight:600;" data-i18n="msgStart">Yeni sohbet başlat</div>
+<div class="chip-row">
+<div class="user-chip"><span class="avatar">A</span>Aslı K.</div>
+<div class="user-chip"><span class="avatar">M</span>Mert Y.</div>
+<div class="user-chip"><span class="avatar">E</span>Ece D.</div>
+</div>
+<div class="chat-list">
+<div class="chat-item"><span class="avatar lg">A</span><div class="chat-meta"><div class="chat-head"><span>Aslı Kaya</span><span class="chat-time" data-i18n="msgT1">Az önce</span></div><div class="chat-snippet" data-i18n="msgC1">Pazar sabahı sahil rotasına çıkıyor muyuz?</div></div><span class="unread-dot"></span></div>
+<div class="chat-item"><span class="avatar lg">M</span><div class="chat-meta"><div class="chat-head"><span>Mert Yılmaz</span><span class="chat-time">18:05</span></div><div class="chat-snippet" data-i18n="msgC2">Sen: GPX rotasını birazdan paylaşıyorum.</div></div></div>
+<div class="chat-item"><span class="avatar lg">E</span><div class="chat-meta"><div class="chat-head"><span>Ece Demir</span><span class="chat-time" data-i18n="msgT3">Dün</span></div><div class="chat-snippet" data-i18n="msgC3">Lastik basıncını kaça ayarladın?</div></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="wear-os">
+<div class="split-banner reveal">
+<div>
+<div class="badge badge-pro" data-i18n="wearBadge">⌚ Wear OS • PRO Özelliği</div>
+<h2 style="font-family:var(--font-display);font-size:clamp(1.6rem,2.8vw,2.15rem);margin-bottom:12px;" data-i18n="wearTitle">Bileğinizde Canlı Sürüş Asistanı</h2>
+<p style="color:var(--text-muted);" data-i18n="wearDesc">Telefonunuzu cebinizden çıkarmadan 6 haneli kodla saatinizi eşleştirin; sürüşe başlamadan önce garajınızdaki bisikleti doğrudan saatten seçin ve yüksek kontrastlı temalarla sürüşünüzü yönetin. Bağlantı kopsa bile sürüşleriniz kuyrukta güvenle saklanır.</p>
+<div class="flow-steps">
+<span class="flow-step" data-i18n="ws1">1. Başlat</span><span style="align-self:center;">→</span>
+<span class="flow-step" data-i18n="ws2">2. Bisiklet Seç</span><span style="align-self:center;">→</span>
+<span class="flow-step" data-i18n="ws3">3. 3-2-1 Geri Sayım</span><span style="align-self:center;">→</span>
+<span class="flow-step" data-i18n="ws4">4. Otomatik Aktarım</span>
+</div>
+<div class="pill-list">
+<span class="pill" data-i18n="wp1">Anlık Hız (km/sa)</span>
+<span class="pill" data-i18n="wp2">Canlı Nabız (BPM)</span>
+<span class="pill" data-i18n="wp3">BLE Nabız Yayını</span>
+<span class="pill" data-i18n="wp4">GPS Doğruluk Kilidi</span>
+<span class="pill" data-i18n="wp5">Otomatik Tur &amp; Duraklatma</span>
+<span class="pill" data-i18n="wp6">Ambient Mod &amp; Çevrimdışı Kuyruk</span>
+</div>
+</div>
+<div>
+<div class="watch-mock">
+<div style="font-size:0.68rem;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:6px;">GRAVEL • GPS ±14m</div>
+<div class="speed">28.4</div>
+<small style="color:var(--text-muted);font-size:0.78rem;">km/sa</small>
+<div style="display:flex;gap:14px;margin-top:14px;font-size:0.78rem;font-family:var(--font-mono);color:#e2e8f0;"><span><span class="heart-beat">❤️</span> 148</span><span>▲ 320m</span></div>
+<div style="font-size:0.66rem;color:var(--emerald);margin-top:8px;font-weight:700;" data-i18n="watchSynced">✓ Sürüş aktarıldı</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="yol-haritasi">
+<div class="section-head reveal">
+<div class="badge badge-soon" data-i18n="rmBadge">🚀 Yol Haritası • Geliştiriliyor</div>
+<h2 data-i18n="rmTitle">Yakında PedalTra'da</h2>
+<p data-i18n="rmDesc">Çoklu platform vizyonumuz kapsamında aktif olarak üzerinde çalışılan bir sonraki genişleme.</p>
+</div>
+<div class="roadmap-single">
+<article class="roadmap-card reveal" style="text-align:center;">
+<div class="badge badge-soon" style="margin-bottom:12px;" data-i18n="devPill">Geliştirme Aşamasında</div>
+<h3 data-i18n="rm3T" style="margin-bottom:10px;">iOS, iPadOS &amp; watchOS</h3>
+<p style="color:var(--text-muted);font-size:0.94rem;max-width:560px;margin:0 auto;" data-i18n="rm3D">Aynı veritabanı ve ortak Pro aboneliğiyle iPhone, iPad (geniş ekran düzeni) ve Apple Watch canlı nabız ve antrenman köprüsü desteği hazırlanıyor.</p>
+</article>
+</div>
+</section>
+
+<section id="topluluk">
+<div class="community-card reveal">
+<div>
+<div class="badge badge-pro">@pedaltra.app</div>
+<h2 style="font-family:var(--font-display);font-size:clamp(1.65rem,3vw,2.25rem);margin-bottom:12px;" data-i18n="igTitle">Yol Hikayelerini Takip Et</h2>
+<p style="color:var(--text-muted);margin-bottom:24px;max-width:520px;" data-i18n="igDesc">Yeni sürüş rotaları, güncelleme duyuruları, 3D uçuş videoları ve PedalTra topluluk paylaşımları için Instagram'da buluşalım.</p>
+<a href="https://www.instagram.com/pedaltra.app/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="igCta">Instagram'da Takip Et ↗</a>
+</div>
+<div class="video-wrap">
+<video controls playsinline preload="metadata" poster="assets/pedaltra-logo.jpg"><source src="assets/1000485785.mp4" type="video/mp4" /></video>
+</div>
+</div>
+</section>
+
+<section id="pro">
+<div class="section-head reveal">
+<h2 data-i18n="proTitle">PedalTra Free &amp; Pro Karşılaştırması</h2>
+<p data-i18n="proDesc">Abonelik yönetimi tek merkezden güvenle senkronize edilir. İstediğiniz zaman planınızı değiştirin.</p>
+</div>
+<div class="compare-wrap reveal">
+<div class="free-note">
+<span style="font-size:1.15rem;color:var(--emerald);flex-shrink:0;">✔</span>
+<div data-i18n="freeNote">GPS kayıt, 3-2-1 tam ekran modu, harita, GPX/FIT dışa aktarma, akış, mesajlar, hedefler ve ekipman takibi gibi temel bisiklet özellikleri Free planda da sınırsızdır.</div>
+</div>
+<div class="compare-card">
+<table class="compare-table" aria-label="Free ve Pro Karşılaştırma Tablosu">
+<thead><tr><th data-i18n="thFeat">Özellik</th><th>FREE</th><th class="pro-col">PRO</th></tr></thead>
+<tbody>
+<tr><td data-i18n="tr1">AI sürüş analizi</td><td class="free-val" data-i18n="tr1F">1 / gün</td><td class="pro-val" data-i18n="tr1P">5 / gün</td></tr>
+<tr><td data-i18n="tr2">AI koç sorusu</td><td class="free-val" data-i18n="tr2F">5 / ay</td><td class="pro-val" data-i18n="tr2P">15 / gün</td></tr>
+<tr><td data-i18n="tr3">Trend &amp; rota yorumu</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr4">Garaj bisikletleri</td><td class="free-val" data-i18n="tr4F">1 bisiklet</td><td class="pro-val" data-i18n="unlVal">Sınırsız</td></tr>
+<tr><td data-i18n="tr5">BLE Sensör desteği</td><td class="free-val" data-i18n="tr5F">1 sensör</td><td class="pro-val" data-i18n="unlVal">Sınırsız</td></tr>
+<tr><td data-i18n="tr6">Wear OS saat eşleştirme</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr7">Sürüşte Telsiz</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr8">Rüzgar Radarı &amp; Oto-Klip</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr9">Peloton Lobisi &amp; Kopma Alarmı</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr10">Gece Kokpiti (AMOLED)</td><td class="free-val" data-i18n="offVal">Kapalı</td><td class="pro-val" data-i18n="onVal">Açık</td></tr>
+<tr><td data-i18n="tr11">Diğer tüm temel özellikler</td><td class="free-val" data-i18n="unlVal">Sınırsız</td><td class="pro-val" data-i18n="unlVal">Sınırsız</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="grid-2 pricing-grid">
+<article class="card pricing-card featured reveal">
+<div>
+<div class="badge badge-savings" style="margin-bottom:10px;" data-i18n="p1Badge">%17 Tasarruf • En Avantajlı</div>
+<h3 data-i18n="p1Title">Yıllık Pro</h3>
+<div class="price-row"><span class="price-old">$24</span><span class="price">$20</span></div>
+<div class="price-note" data-i18n="p1Note">Aylık yaklaşık $1.67 • Yıllık faturalandırılır</div>
+<div class="savings-pill" data-i18n="p1Save">$4 tasarruf (%17 avantaj)</div>
+<p data-i18n="p1Desc">Tüm yıl boyunca geniş AI koçluk hakları, Wear OS eşleştirme, sınırsız garaj bisikleti, sınırsız BLE sensör, telsiz, Gece Kokpiti ve Peloton araçları.</p>
+</div>
+</article>
+<article class="card pricing-card reveal">
+<div>
+<h3 data-i18n="p2Title">3 Aylık Pro</h3>
+<div class="price-row"><span class="price">$6</span></div>
+<div class="price-note" data-i18n="p2Note">Aylık $2.00 • 3 ayda bir faturalandırılır</div>
+<p style="margin-top:34px;" data-i18n="p2Desc">Sezon boyu kesintisiz sürüş takibi, Wear OS senkronizasyonu ve tüm Pro özelliklere erişim.</p>
+</div>
+</article>
+</div>
+<div class="lang-strip reveal" aria-label="Desteklenen Diller">
+<span class="lang-chip">🇹🇷 Türkçe</span>
+<span class="lang-chip">🇬🇧 English</span>
+<span class="lang-chip">🇩🇪 Deutsch</span>
+<span class="lang-chip">🇫🇷 Français</span>
+<span class="lang-chip">🇪🇸 Español</span>
+<span class="lang-chip">🇮🇹 Italiano</span>
+<span class="lang-chip">🇳🇱 Nederlands</span>
+<span class="lang-chip">🇵🇱 Polski</span>
+<span class="lang-chip">🇯🇵 日本語</span>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="container footer-inner">
+<div class="footer-brand"><img src="assets/pedaltra-logo.jpg" alt="PedalTra logo" /><div><strong>MGKSoft</strong> • Darıca / Kocaeli, Türkiye</div></div>
+<div>pedaltra.com • <a href="mailto:gkoylu@gmail.com" style="color:var(--accent);">gkoylu@gmail.com</a></div>
+<div data-i18n="footerCopy">© 2026 PedalTra — Tüm hakları saklıdır.</div>
+</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Görsel Önizleme">
+<button type="button" class="lightbox-close" id="lbClose" aria-label="Kapat">×</button>
+<button type="button" class="lightbox-prev" id="lbPrev" aria-label="Önceki">‹</button>
+<img id="lbImg" src="" alt="PedalTra preview" />
+<div class="lightbox-caption" id="lbCap"></div>
+<button type="button" class="lightbox-next" id="lbNext" aria-label="Sonraki">›</button>
+</div>
+
+<script>
+const I18N = {
+  tr: {
+    simGo: "Başla!",
+    simStIdle: "HAZIR",
+    simStCount: "GERİ SAYIM",
+    simStRec: "● KAYITTA",
+    simStManPause: "DURAKLATILDI",
+    simStAutoPause: "OTO-DURAKLATILDI"
+  },
+  en: {
+    navFeatures: "Features", navNew: "What's New", navGallery: "Gallery", navMessages: "Messaging",
+    navWear: "Wear OS", navRoadmap: "Roadmap", navCommunity: "Community", navPro: "PedalTra Pro", navCta: "Explore",
+    heroBadge: "MGKSoft • Android & Wear OS",
+    heroTitle: 'Every Ride Powered by <span class="highlight">AI, Sensors</span> & Smartwatch Sync',
+    heroDesc: "PedalTra brings together live GPS recording, 3-2-1 full-screen riding mode, 3D terrain flyover videos, virtual garage component wear tracking, BLE heart rate/cadence sensors, Gemini AI Coaching, peloton radio, and Wear OS in one app.",
+    heroCtaNew: "See New Features", heroCta1: "Explore Features", heroCta2: "Wear OS Mode",
+    metaMapBold: "Multi-Layer", metaMap: "Map Display", metaLangBold: "9 Languages", metaLang: "Full Support",
+    metaBleBold: "BLE & Wear OS", metaBle: "Live Data", meta3dBold: "3D Flyover", meta3d: "MP4 Video",
+    phoneHeader: "PedalTra • Garage", phoneRideTitle: "Active Ride Summary",
+    phoneAiNote: "AI Coach: Great pace, maintenance status is up to date.",
+    phoneWearTitle: "Component Wear Tracking", partChain: "Chain", partTire: "Outer Tire", partBrake: "Brake Pads",
+    phoneBle: "📡 BLE Sensor Connected", phoneAnalyze: "✦ Analyze",
+    kpi1V: "9 Languages", kpi1L: "TR, EN, DE, FR, ES, IT, NL, PL, JA",
+    kpi2L: "6-Digit Quick Pairing", kpi3L: "Live Heart Rate & Cadence",
+    kpi4L: "Queue & Auto-Sync", kpi5V: "4 Themes", kpi5L: "Tarmac, Alpine, Gravel, Night", kpi6L: "3D Terrain Flyover",
+    featBadge: "Cycling Ecosystem", featTitle: "The Complete Cycling Ecosystem in One App",
+    featDesc: "Feed, Garage, Record, AI Coach, Goals, My Rides, Peloton, and Messages right at your fingertips.",
+    f1T: "Live GPS Ride Recording", f1D: "Uninterrupted background tracking with locked screen, multi-layer map display, live speed, distance, and elevation analysis.",
+    f2T: "Virtual Garage & Maintenance", f2D: "Kilometer-based wear tracking for chain, tires, and brake pads with resets and service reminders.",
+    f3T: "BLE Sensor Support", f3D: "Add and manage 1 BLE sensor on Free or unlimited sensors on Pro for real-time heart rate and cadence data.",
+    f4T: "AI Coach (Powered by Gemini)", f4D: "Smart coaching tailored to your ride history, route suggestions, gear analysis, and bike photo verification.",
+    f5T: "Community, Fistbumps & Messaging", f5D: "Share routes on the feed, send fistbumps, and message mutual followers to organize rides.",
+    f6T: "Share Studio", f6D: "Share your ride performance on social media as 9:16 Stories or transparent PNG sticker overlays.",
+    f7T: "Offline Ride Mode", f7D: "GPS, speed, and heart rate stay safely queued on device during signal-free rides and sync automatically without duplicates.",
+    f8T: "GPX / FIT Import & Export", f8D: "Import .GPX and .FIT rides from other devices or platforms in one tap and export your routes cleanly.",
+    f9T: "Peloton Lobby & Live Radio", f9D: "Ride together with a planned blue route, live orange trail, gold leader pin, peloton drop alerts, and live voice radio rooms.",
+    tagAdded: "ADDED", tag4Themes: "4 THEMES", tagGps: "GPS FILTER", tagQuick: "QUICK ACTIONS",
+    newBadge: "✨ New & Advanced Capabilities", newTitle: "Even More Built Into PedalTra",
+    newDesc: "Full-screen countdown recording, PedalTra World live map, advanced auto-pause, 3D route flyover video, Night Cockpit, and Pro field tools.",
+    cdBadge: "⏱️ NEW • Tested & Built", cdTitle: "3 → 2 → 1 → Go! Countdown & Auto Full-Screen Ride Mode",
+    cdDesc: "Tapping Start launches a dark glassmorphism 3 → 2 → 1 → Go! countdown with a circular progress ring. The bottom navigation bar slides down smoothly so the map fills the screen edge-to-edge.",
+    cdL1: "Background GPS warm-up and Cancel button to return to idle with zero recorded data",
+    cdL2: "Bottom navigation smoothly returns on manual pause or when finishing a ride",
+    cdL3: "During auto-pause the bar stays hidden to prevent distracting screen jumps",
+    cdL4: "Manual resume jumps straight back into full-screen recording with no countdown",
+    cdL5: "9-language support, Wake Lock screen-on mode, and double-tap protection",
+    simStart: "▶ Start (3-2-1)", simPause: "⏸ Manual Pause", simAutoPause: "🟡 Auto-Pause",
+    simResume: "↻ Resume", simStop: "■ Finish", simCancel: "Cancel",
+    simTimeLbl: "Time", sbFeed: "Feed", sbGarage: "Garage", sbRecord: "● Record", sbCoach: "AI Coach", sbGoals: "Goals",
+    simHint: "Live interactive preview — tap buttons to test the bottom bar transition.",
+    simGo: "Go!", simStIdle: "READY", simStCount: "COUNTDOWN", simStRec: "● RECORDING", simStManPause: "PAUSED", simStAutoPause: "AUTO-PAUSED",
+    b1T: "3D Terrain Flyover Animation", b1D: "Cinematic 3D route replay powered by MapLibre GL JS, AWS Terrarium elevation data, and Esri satellite imagery with full-screen preview and MP4 export.",
+    b2T: "Night Cockpit (AMOLED Mode)", b2D: "True black (#000000) AMOLED display with oversized JetBrains Mono telemetry and battery-friendly 48% auto-brightness for night rides.",
+    b3T: "4 Color Themes & 4 Map Layers", b3D: "Personalize with Tarmac Lime, Alpine Light, Gravel Ember, and Night Cyan, and switch seamlessly between standard, cycling, topographic, and satellite layers in a multi-layer map display.",
+    b4T: "Blind-Spot & Tunnel GPS Recovery", b4D: "Keeps route continuity through tunnels and signal gaps while filtering impossible GPS spikes over 100 km/h.",
+    b5T: "Lock-Screen Notification Controls", b5D: "Pause/Resume, mark Laps, and add quick voice or text ride notes straight from the notification shade.",
+    b6T: "Wind Radar & Smart Auto-Clip", b6D: "Plan pace strategy using wind direction and speed, and capture highlight moments automatically with motion-aware Auto-Clip.",
+    galTitle: "PedalTra Screenshot Showcase", galDesc: "Tap any image to enlarge.",
+    g1T: "Live GPS & Map", g1D: "Multi-layer map, heart rate & radio",
+    g2T: "Virtual Garage & Maintenance", g2D: "Bike specs & wear tracking",
+    g3T: "AI Coach", g3D: "Smart training & maintenance coach",
+    g4T: "Messages", g4D: "Mutual follower chats",
+    g5T: "Goals & Trophies", g5D: "Challenges and statistics",
+    g6T: "Settings & Wear OS", g6D: "Theme, language & watch pairing",
+    msgBadge: "💬 Community • Mutual Follow", msgTitle: "Direct Messaging Between Mutual Followers",
+    msgDesc: "Connect safely and quickly only with cyclists you mutually follow. Start a new chat in one tap, swap route tips, and plan weekend rides right inside PedalTra.",
+    msgP1: "Mutual Follow Safety", msgP2: "Instant New Chat", msgP3: "Live Message History", msgP4: "Ride Planning",
+    msgPhoneTitle: "PedalTra • Messages", msgOnline: "● Online", msgStart: "Start a new chat",
+    msgT1: "Just now", msgC1: "Heading out on the coastal route Sunday morning?", msgC2: "You: Sharing the GPX route shortly.", msgT3: "Yesterday", msgC3: "What tire pressure did you run?",
+    wearBadge: "⌚ Wear OS • PRO Feature", wearTitle: "Live Ride Assistant on Your Wrist",
+    wearDesc: "Pair your watch with a 6-digit code without taking your phone out. Select your garage bike right on your wrist and control rides with high-contrast themes. Offline rides stay safely queued.",
+    ws1: "1. Start", ws2: "2. Select Bike", ws3: "3. 3-2-1 Countdown", ws4: "4. Auto-Sync",
+    wp1: "Live Speed (km/h)", wp2: "Live Heart Rate (BPM)", wp3: "BLE HR Broadcast", wp4: "GPS Accuracy Lock", wp5: "Auto-Lap & Pause", wp6: "Ambient Mode & Offline Queue",
+    watchSynced: "✓ Ride synced",
+    rmBadge: "🚀 Roadmap • In Development", rmTitle: "Coming Soon to PedalTra",
+    rmDesc: "The next platform expansion actively in development as part of our multi-device vision.",
+    tagActive: "● ACTIVE", radarLive: "Live Riders", radar24h: "Last 24h",
+    w1T: "PedalTra World", w1D: "Discover active riders worldwide with clustered anonymous pins, 24-hour trails, privacy-first location rounding, and daily/weekly/monthly community distance badges.",
+    apM1: "Pause Threshold", apM2: "Resume Threshold", apM3V: "Seamless", apM3: "Route Continuity",
+    ap1T: "Advanced Auto-Pause", ap1D: "Automatic pause below 3.0 km/h, ~3.8 km/h resume threshold, GPS pre-buffer for seamless route continuity, and clear separation between manual and automatic pause.",
+    devPill: "In Development", rm3T: "iOS, iPadOS & watchOS",
+    rm3D: "iPhone, iPad (split navigation), and Apple Watch live heart rate and workout sync sharing the same database and cross-platform Pro access.",
+    igTitle: "Follow the Journey", igDesc: "Join us on Instagram for fresh routes, feature updates, 3D flyover clips, and PedalTra community stories.",
+    igCta: "Follow on Instagram ↗",
+    proTitle: "PedalTra Free & Pro Comparison", proDesc: "Subscriptions sync securely from one place. Switch plans anytime.",
+    freeNote: "Core features including GPS recording, 3-2-1 full-screen mode, maps, GPX/FIT export, feed, messaging, goals, and gear tracking stay unlimited on Free.",
+    thFeat: "Feature", offVal: "Off", onVal: "On", unlVal: "Unlimited",
+    tr1: "AI ride analysis", tr1F: "1 / day", tr1P: "5 / day",
+    tr2: "AI coach questions", tr2F: "5 / mo", tr2P: "15 / day",
+    tr3: "Trend & route insights", tr4: "Garage bikes", tr4F: "1 bike",
+    tr5: "BLE sensor support", tr5F: "1 sensor", tr6: "Wear OS watch pairing",
+    tr7: "Group Ride Radio", tr8: "Wind Radar & Auto-Clip",
+    tr9: "Peloton Lobby & Drop Alert", tr10: "Night Cockpit (AMOLED)", tr11: "All other core features",
+    p1Badge: "Save 17% • Best Value", p1Title: "Annual Pro", p1Note: "Approx. $1.67 / month • Billed annually", p1Save: "Save $4 (17% off)",
+    p1Desc: "Full-year access to expanded AI coaching, Wear OS pairing, unlimited bikes, unlimited BLE sensors, radio, Night Cockpit, and Peloton tools.",
+    p2Title: "Quarterly Pro", p2Note: "$2.00 / month • Billed every 3 months",
+    p2Desc: "Continuous seasonal ride tracking, Wear OS sync, and full access to all Pro features.",
+    footerCopy: "© 2026 PedalTra — All rights reserved."
+  }
+};
+
+document.querySelectorAll("[data-i18n]").forEach(el => {
+  const k = el.getAttribute("data-i18n");
+  if (I18N.tr[k] === undefined) I18N.tr[k] = el.textContent.trim();
+});
+document.querySelectorAll("[data-i18n-html]").forEach(el => {
+  const k = el.getAttribute("data-i18n-html");
+  if (I18N.tr[k] === undefined) I18N.tr[k] = el.innerHTML.trim();
+});
+
+let currentLang = "tr";
+function applyLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => {
+    const key = el.getAttribute("data-i18n-html");
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  updateSimBadgeText();
+}
+document.querySelectorAll(".lang-btn").forEach(btn => btn.addEventListener("click", () => applyLang(btn.dataset.lang)));
+
+const mobileToggle = document.getElementById("mobileToggle");
+const mobileDrawer = document.getElementById("mobileDrawer");
+mobileToggle.addEventListener("click", () => mobileDrawer.classList.toggle("open"));
+mobileDrawer.querySelectorAll("a").forEach(a => a.addEventListener("click", () => mobileDrawer.classList.remove("open")));
+
+const themeBox = document.getElementById("themePreviewBox");
+const themeLabel = document.getElementById("themePreviewLabel");
+document.querySelectorAll(".swatch-btn").forEach(sw => {
+  sw.addEventListener("click", () => {
+    document.querySelectorAll(".swatch-btn").forEach(s => s.classList.remove("active"));
+    sw.classList.add("active");
+    const accent = sw.dataset.themeAccent;
+    const bg = sw.dataset.themeBg;
+    themeBox.style.setProperty("--theme-preview-accent", accent);
+    themeBox.style.setProperty("--theme-preview-bg", bg);
+    themeBox.style.borderColor = accent + "66";
+    themeLabel.textContent = sw.dataset.themeName;
+  });
+});
+
+const simStateBadge = document.getElementById("simStateBadge");
+const simBottomNav = document.getElementById("simBottomNav");
+const simStats = document.getElementById("simStats");
+const simOverlay = document.getElementById("simOverlay");
+const simRingNum = document.getElementById("simRingNum");
+const simProgressArc = document.getElementById("simProgressArc");
+const simSpeed = document.getElementById("simSpeed");
+const simTime = document.getElementById("simTime");
+const simDist = document.getElementById("simDist");
+
+const CIRC = 351.86;
+let simState = "IDLE", countdownTimer = null, rideTimer = null, sec = 0, dist = 0, lastClick = 0;
+
+function canTap() {
+  const now = Date.now();
+  if (now - lastClick < 220) return false;
+  lastClick = now;
+  return true;
+}
+function updateSimBadgeText() {
+  const d = I18N[currentLang];
+  simStateBadge.className = "sim-pill";
+  if (simState === "IDLE") simStateBadge.textContent = d.simStIdle;
+  else if (simState === "COUNTDOWN") simStateBadge.textContent = d.simStCount;
+  else if (simState === "RECORDING") {simStateBadge.textContent = d.simStRec; simStateBadge.classList.add("recording");}
+  else if (simState === "MANUAL_PAUSED") simStateBadge.textContent = d.simStManPause;
+  else if (simState === "AUTO_PAUSED") {simStateBadge.textContent = d.simStAutoPause; simStateBadge.classList.add("auto-paused");}
+}
+function setNavHidden(hidden) {
+  simBottomNav.classList.toggle("hidden", hidden);
+  simStats.classList.toggle("nav-hidden", hidden);
+}
+function stopRideLoop() {if (rideTimer) {clearInterval(rideTimer); rideTimer = null;}}
+function stopCountdownLoop() {if (countdownTimer) {clearTimeout(countdownTimer); countdownTimer = null;}}
+function formatMMSS(s) {return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;}
+function startRideLoop() {
+  stopRideLoop();
+  simSpeed.textContent = "24.8";
+  rideTimer = setInterval(() => {
+    if (simState !== "RECORDING") return;
+    sec += 1; dist += 0.007;
+    simTime.textContent = formatMMSS(sec);
+    simDist.textContent = dist.toFixed(2);
+  }, 1000);
+}
+
+document.getElementById("simStartBtn").addEventListener("click", () => {
+  if (!canTap()) return;
+  stopRideLoop(); stopCountdownLoop();
+  simState = "COUNTDOWN"; sec = 0; dist = 0;
+  simTime.textContent = "00:00"; simDist.textContent = "0.0"; simSpeed.textContent = "0.0";
+  setNavHidden(true); updateSimBadgeText();
+  simOverlay.classList.add("visible"); simRingNum.classList.remove("go");
+  const steps = [3, 2, 1];
+  let idx = 0;
+  const tick = () => {
+    if (simState !== "COUNTDOWN") return;
+    if (idx < steps.length) {
+      simRingNum.textContent = steps[idx];
+      simProgressArc.style.strokeDashoffset = String((CIRC * idx) / 3);
+      idx++;
+      countdownTimer = setTimeout(tick, 820);
+    } else {
+      simRingNum.textContent = I18N[currentLang].simGo;
+      simRingNum.classList.add("go");
+      simProgressArc.style.strokeDashoffset = String(CIRC);
+      countdownTimer = setTimeout(() => {
         if (simState !== "COUNTDOWN") return;
-        if (idx < steps.length) {
-          simRingNum.textContent = steps[idx];
-          simProgressArc.style.strokeDashoffset = String((CIRC * idx) / 3);
-          idx++;
-          countdownTimer = setTimeout(tick, 820);
-        } else {
-          simRingNum.textContent = I18N[currentLang].simGo;
-          simRingNum.classList.add("go");
-          simProgressArc.style.strokeDashoffset = String(CIRC);
-          countdownTimer = setTimeout(() => {
-            if (simState !== "COUNTDOWN") return;
-            simOverlay.classList.remove("visible");
-            simState = "RECORDING";
-            setNavHidden(true);
-            updateSimBadgeText();
-            startRideLoop();
-          }, 520);
-        }
-      };
-      tick();
-    });
-
-    document.getElementById("simCancelBtn").addEventListener("click", () => {
-      if (!canTap()) return;
-      stopCountdownLoop(); stopRideLoop();
-      simOverlay.classList.remove("visible");
-      simProgressArc.style.strokeDashoffset = "0";
-      simState = "IDLE";
-      setNavHidden(false);
-      updateSimBadgeText();
-    });
-
-    document.getElementById("simPauseBtn").addEventListener("click", () => {
-      if (!canTap() || (simState !== "RECORDING" && simState !== "AUTO_PAUSED")) return;
-      stopRideLoop();
-      simState = "MANUAL_PAUSED";
-      simSpeed.textContent = "0.0";
-      setNavHidden(false);
-      updateSimBadgeText();
-    });
-
-    document.getElementById("simAutoPauseBtn").addEventListener("click", () => {
-      if (!canTap() || simState !== "RECORDING") return;
-      stopRideLoop();
-      simState = "AUTO_PAUSED";
-      simSpeed.textContent = "0.0";
-      setNavHidden(true); // Stays hidden during auto-pause!
-      updateSimBadgeText();
-    });
-
-    document.getElementById("simResumeBtn").addEventListener("click", () => {
-      if (!canTap() || (simState !== "MANUAL_PAUSED" && simState !== "AUTO_PAUSED")) return;
-      simState = "RECORDING";
-      setNavHidden(true); // No countdown, straight to fullscreen!
-      updateSimBadgeText();
-      startRideLoop();
-    });
-
-    document.getElementById("simStopBtn").addEventListener("click", () => {
-      if (!canTap()) return;
-      stopCountdownLoop(); stopRideLoop();
-      simOverlay.classList.remove("visible");
-      simProgressArc.style.strokeDashoffset = "0";
-      simState = "IDLE";
-      sec = 0; dist = 0;
-      simSpeed.textContent = "0.0";
-      simTime.textContent = "00:00";
-      simDist.textContent = "0.0";
-      setNavHidden(false);
-      updateSimBadgeText();
-    });
-
-    // Gallery Lightbox
-    const cards = Array.from(document.querySelectorAll(".shot-card"));
-    const lb = document.getElementById("lightbox");
-    const lbImg = document.getElementById("lbImg");
-    const lbCap = document.getElementById("lbCap");
-    let lbIndex = 0;
-
-    function openLightbox(i) {
-      lbIndex = (i + cards.length) % cards.length;
-      const card = cards[lbIndex];
-      const img = card.querySelector("img");
-      lbImg.src = img.getAttribute("src");
-      lbImg.alt = img.getAttribute("alt");
-      lbCap.textContent = currentLang === "en" ? card.dataset.captionEn : card.dataset.captionTr;
-      lb.classList.add("open");
-      document.body.style.overflow = "hidden";
+        simOverlay.classList.remove("visible");
+        simState = "RECORDING"; setNavHidden(true); updateSimBadgeText(); startRideLoop();
+      }, 520);
     }
-    function closeLightbox() {
-      lb.classList.remove("open");
-      document.body.style.overflow = "";
-    }
+  };
+  tick();
+});
+document.getElementById("simCancelBtn").addEventListener("click", () => {
+  if (!canTap()) return;
+  stopCountdownLoop(); stopRideLoop();
+  simOverlay.classList.remove("visible"); simProgressArc.style.strokeDashoffset = "0";
+  simState = "IDLE"; setNavHidden(false); updateSimBadgeText();
+});
+document.getElementById("simPauseBtn").addEventListener("click", () => {
+  if (!canTap() || (simState !== "RECORDING" && simState !== "AUTO_PAUSED")) return;
+  stopRideLoop(); simState = "MANUAL_PAUSED"; simSpeed.textContent = "0.0";
+  setNavHidden(false); updateSimBadgeText();
+});
+document.getElementById("simAutoPauseBtn").addEventListener("click", () => {
+  if (!canTap() || simState !== "RECORDING") return;
+  stopRideLoop(); simState = "AUTO_PAUSED"; simSpeed.textContent = "0.0";
+  setNavHidden(true); updateSimBadgeText();
+});
+document.getElementById("simResumeBtn").addEventListener("click", () => {
+  if (!canTap() || (simState !== "MANUAL_PAUSED" && simState !== "AUTO_PAUSED")) return;
+  simState = "RECORDING"; setNavHidden(true); updateSimBadgeText(); startRideLoop();
+});
+document.getElementById("simStopBtn").addEventListener("click", () => {
+  if (!canTap()) return;
+  stopCountdownLoop(); stopRideLoop();
+  simOverlay.classList.remove("visible"); simProgressArc.style.strokeDashoffset = "0";
+  simState = "IDLE"; sec = 0; dist = 0;
+  simSpeed.textContent = "0.0"; simTime.textContent = "00:00"; simDist.textContent = "0.0";
+  setNavHidden(false); updateSimBadgeText();
+});
 
-    cards.forEach((c, idx) => c.addEventListener("click", () => openLightbox(idx)));
-    document.getElementById("lbClose").addEventListener("click", closeLightbox);
-    document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIndex - 1));
-    document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIndex + 1));
-    lb.addEventListener("click", e => { if (e.target === lb) closeLightbox(); });
-    document.addEventListener("keydown", e => {
-      if (!lb.classList.contains("open")) return;
-      if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
-      if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
-    });
+const cards = Array.from(document.querySelectorAll(".shot-card"));
+const lb = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbCap = document.getElementById("lbCap");
+let lbIndex = 0;
+function openLightbox(i) {
+  lbIndex = (i + cards.length) % cards.length;
+  const card = cards[lbIndex], img = card.querySelector("img");
+  lbImg.src = img.getAttribute("src");
+  lbImg.alt = img.getAttribute("alt");
+  lbCap.textContent = currentLang === "en" ? card.dataset.captionEn : card.dataset.captionTr;
+  lb.classList.add("open"); document.body.style.overflow = "hidden";
+}
+function closeLightbox() {lb.classList.remove("open"); document.body.style.overflow = "";}
+cards.forEach((c, idx) => c.addEventListener("click", () => openLightbox(idx)));
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+document.getElementById("lbPrev").addEventListener("click", () => openLightbox(lbIndex - 1));
+document.getElementById("lbNext").addEventListener("click", () => openLightbox(lbIndex + 1));
+lb.addEventListener("click", e => {if (e.target === lb) closeLightbox();});
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") closeLightbox();
+  if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
+  if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
+});
 
-    // Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {entry.target.classList.add("visible"); observer.unobserve(entry.target);}
+  });
+}, {threshold: 0.12});
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
-    // Active Nav Highlight
-    const navAnchors = Array.from(document.querySelectorAll(".nav-links a"));
-    const sectionIds = navAnchors.map(a => a.getAttribute("href").replace("#", "")).filter(Boolean);
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navAnchors.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
-        }
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    sectionIds.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) navObserver.observe(el);
-    });
-  </script>
+const navAnchors = Array.from(document.querySelectorAll(".nav-links a"));
+const sectionIds = navAnchors.map(a => a.getAttribute("href").replace("#", "")).filter(Boolean);
+const navObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) navAnchors.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+  });
+}, {rootMargin: "-35% 0px -55% 0px"});
+sectionIds.forEach(id => {const el = document.getElementById(id); if (el) navObserver.observe(el);});
+</script>
 </body>
 </html>
